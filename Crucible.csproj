@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- For IDEs. The real build is build.sh / build.ps1 (csc against the game's own mscorlib). -->
+  <!-- Set GamePath on the command line (dotnet build -p:GamePath=...) or in Directory.Build.props. -->
+  <PropertyGroup>
+    <TargetFramework>net472</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <Optimize>true</Optimize>
+    <AssemblyName>Crucible</AssemblyName>
+    <RootNamespace>Crucible</RootNamespace>
+    <OutputPath>obj\ide\</OutputPath>
+    <NoStdLib>true</NoStdLib>
+    <DisableImplicitFrameworkReferences>true</DisableImplicitFrameworkReferences>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <GamePath Condition="'$(GamePath)' == '' And '$(OS)' == 'Windows_NT'">C:\Program Files (x86)\Steam\steamapps\common\Kerbal Space Program 2</GamePath>
+    <GamePath Condition="'$(GamePath)' == '' And '$(OS)' != 'Windows_NT'">$(HOME)/.steam/steam/steamapps/common/Kerbal Space Program 2</GamePath>
+    <Managed>$(GamePath)\KSP2_x64_Data\Managed</Managed>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Remove="obj\**;tests\**" />
+    <Reference Include="$(Managed)\*.dll" Private="false" />
+    <Reference Include="lib\Mono.Cecil.dll" Private="false" />
+  </ItemGroup>
+</Project>

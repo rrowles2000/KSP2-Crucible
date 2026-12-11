@@ -30,7 +30,7 @@ namespace Crucible.Flights
         static int I32(ulong p) { return Marshal.ReadInt32((IntPtr)(long)p); }
         static ulong U64(ulong p) { return (ulong)Marshal.ReadInt64((IntPtr)(long)p); }
 
-        internal static bool Nothing() { return true; }
+        internal static void Nothing() { }
 
         // `patch TYPE METHOD`: a Harmony prefix that does nothing (to test whether patching that method breaks it).
         internal static string Patch(string type, string method)

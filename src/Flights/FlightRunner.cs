@@ -19,7 +19,7 @@ namespace Crucible.Flights
     internal sealed class FlightRunner
     {
         static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
-        const double MaxFlightSeconds = 3 * 3600;      // a flight that has not finished after 3 h is stopped
+        static double MaxFlightSeconds => Cfg.Num("flights.max_hours", 3) * 3600;      // a flight not finished by then is stopped
 
         // ---- what the UI shows
         internal bool Running;

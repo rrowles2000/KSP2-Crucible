@@ -12,6 +12,8 @@ namespace Crucible.Flights
     // The Flights part: the "Flights" tab (run now / queue for next start), the queue file, the banner while a flight runs.
     public sealed class FlightsPart : IPart, Crucible.Core.IUpdate, IGui
     {
+        public static readonly Cfg.Entry[] CfgDefaults = { new Cfg.Entry("flights.max_hours", "3", "a test flight that has not finished after this many hours is stopped (saving is allowed again)") };
+
         public string Name => "Flights";
 
         static readonly CultureInfo Inv = CultureInfo.InvariantCulture;

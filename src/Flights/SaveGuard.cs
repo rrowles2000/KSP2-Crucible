@@ -15,6 +15,8 @@ namespace Crucible.Flights
         internal static volatile bool Active;
         internal static int Blocked;
         static bool patched;
+        // Own Harmony id: Core's Patcher refuses prefixes that can skip the original, and this one must (DESIGN hard rule 1b).
+        static readonly HarmonyLib.Harmony harmony = new HarmonyLib.Harmony("crucible.saveguard");
         static readonly string[] Names = { "PrivateSaveGameToFile", "PrivateSaveSpecificPlayerToFileOrMemory", "PrivateDeleteSaveFile", "PrivateDeleteDirectory" };
 
         /// <summary>True when saving is now blocked (all four ways patched).</summary>
@@ -44,7 +46,7 @@ namespace Crucible.Flights
 
         static bool Patch(MethodBase target, MethodInfo prefix)
         {
-            try { return Patcher.Prefix(Glue.Part, target, prefix); }
+            try { harmony.Patch(target, prefix: new HarmonyLib.HarmonyMethod(prefix)); DetourGuard.Soon(); return true; }
             catch (Exception e) { Log.Error(Glue.Part, "SaveGuard patch " + target.Name + ": " + e.Message); return false; }
         }
 

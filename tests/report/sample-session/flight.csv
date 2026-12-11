@@ -1,0 +1,5 @@
+step,command,result,detail,seconds,flight
+1,scene ksc,ok,scene reached in 4 s,4,loads
+2,expect scene Flight,fail,got KSC after 30 s,30,loads
+3,heap a,ok,,2,loads
+4,warp 4,skip,part not installed,0,loads

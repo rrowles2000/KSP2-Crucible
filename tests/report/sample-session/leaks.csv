@@ -1,0 +1,5 @@
+load,old_craft,destroyed_referenced,outlived_subs,double_subs,stray_updates,stray_inputs
+1,0,0,0,0,0,0
+2,1,120,3,0,0,0
+3,2,260,3,2,5,0
+4,3,410,3,2,5,1

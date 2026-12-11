@@ -1,0 +1,14 @@
+t_real,frame,load,game_state,kind,detail
+0.5,10,0,MainMenu,state,MainMenu
+14,700,0,MainMenu,load_start,KSC
+20,1000,1,KSC,load_end,KSC
+56,2800,1,KSC,load_start,Flight
+62,3100,2,Flight,load_end,Flight
+112,5600,2,Flight,load_start,KSC
+118,5900,3,KSC,load_end,KSC
+144,7200,3,KSC,load_start,Flight
+150,7500,4,Flight,load_end,Flight
+90,4500,2,Flight,mark,engines lit
+62,3100,2,Flight,flight,start loads save S
+100,5000,2,Flight,flight,end loads: 2 ok, 1 failed, 1 skipped
+140,7000,3,KSC,part_off,Leaks: sweep disabled (more than 50 errors in 10 s)

@@ -1,0 +1,3 @@
+0.0 start loads
+10.2 load KSC ok
+40.1 expect scene==Flight FAIL got KSC

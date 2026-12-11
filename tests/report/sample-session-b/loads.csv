@@ -1,0 +1,5 @@
+load,to,seconds,worst_frame_first10s_ms,first_gpu_wait_ms,mono_mb_before,mono_mb_after,vram_mb_after
+1,KSC,5.3,380,44,400,404,3505
+2,Flight,5.5,380,22,404,408,3510
+3,KSC,5.7,380,45,408,412,3515
+4,Flight,5.9,380,39,412,416,3520

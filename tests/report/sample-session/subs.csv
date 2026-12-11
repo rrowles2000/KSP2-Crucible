@@ -1,0 +1,7 @@
+load,mechanism,owner_kind,mod,type,handler,verdict,count
+2,message,craft,YourMod,VesselChangedMessage,OnVesselChanged,OUTLIVED,3
+3,message,craft,YourMod,VesselChangedMessage,OnVesselChanged,OUTLIVED,3
+3,message,scene,OtherMod,GameStateChanged,OnState,DOUBLE,2
+3,message,scene,game,SceneLoaded,OnLoad,dead,40
+3,message,scene,game,SceneLoaded,OnLoad,LIVE,12
+3,update,part,game,PartBehaviour,Tick,STRAY,5

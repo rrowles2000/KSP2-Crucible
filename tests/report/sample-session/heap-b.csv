@@ -1,0 +1,10 @@
+kind,name,objects,bytes
+root,OLD: reachable only through old craft / destroyed objects,11017342,934097398
+root,static BaseGameEventObsolete.eventsByName,4189576,554059551
+root,static I2.Loc.LocalizationManager.Sources,173993,23072721
+old,UnityEngine.Texture2D,420,512000000
+old,KSP.Sim.ObjectModel.PartComponent,5200,18000000
+hold,YourMod.Hud._lastVessel -> VesselComponent,3,3
+hold,Redux.Foo._cache -> VesselData,9,5
+event,KSP.Messages.MessageCenter._subs[VesselChanged],18,6
+dead,UnityEngine.GameObject,900,0

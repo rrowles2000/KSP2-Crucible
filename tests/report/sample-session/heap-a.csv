@@ -1,0 +1,5 @@
+kind,name,objects,bytes
+root,static BaseGameEventObsolete.eventsByName,4129180,544971801
+root,static I2.Loc.LocalizationManager.Sources,173993,23072721
+old,KSP.Sim.ObjectModel.VesselComponent,10,20000
+hold,Redux.Foo._cache -> VesselData,2,1

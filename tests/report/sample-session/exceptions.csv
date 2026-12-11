@@ -1,0 +1,11 @@
+t_real,load,mod,type,message,first_frame_of_stack
+70,2,YourMod,System.NullReferenceException,Object reference not set,at YourMod.Hud.Update() in <0x1>:0
+71,2,YourMod,System.NullReferenceException,Object reference not set,at YourMod.Hud.Update() in <0x1>:0
+72,2,YourMod,System.NullReferenceException,Object reference not set,at YourMod.Hud.Update() in <0x1>:0
+73,2,YourMod,System.NullReferenceException,Object reference not set,at YourMod.Hud.Update() in <0x1>:0
+74,2,YourMod,System.NullReferenceException,Object reference not set,at YourMod.Hud.Update() in <0x1>:0
+75,2,YourMod,System.NullReferenceException,Object reference not set,at YourMod.Hud.Update() in <0x1>:0
+76,2,YourMod,System.NullReferenceException,Object reference not set,at YourMod.Hud.Update() in <0x1>:0
+77,2,YourMod,System.NullReferenceException,Object reference not set,at YourMod.Hud.Update() in <0x1>:0
+30,1,OtherMod,System.InvalidOperationException,"Collection was modified; enumeration operation may not execute",at OtherMod.Panel.Refresh()
+95,2,Crucible,System.ArgumentException,bad arg,at Crucible.Leaks.Sweep.Run()

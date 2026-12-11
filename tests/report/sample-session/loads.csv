@@ -1,0 +1,5 @@
+load,to,seconds,worst_frame_first10s_ms,first_gpu_wait_ms,mono_mb_before,mono_mb_after,vram_mb_after
+1,KSC,11.4,1840,55,400,630,3800
+2,Flight,11.6,1840,13,630,860,4100
+3,KSC,11.8,1840,6,860,1090,4400
+4,Flight,12.0,1840,59,1090,1320,4700

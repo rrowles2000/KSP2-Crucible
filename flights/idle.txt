@@ -1,0 +1,8 @@
+# Steady state: load the chosen save, let it settle, 60 s of nothing, then a 30 s profile of every script method
+# (needs the Recorder part's profiler; skipped with a note if it is absent). The baseline to compare changes against.
+load $SAVE
+mark idle-start
+expect fps > 1
+sleep 60
+prof 30 idle
+mark idle-end

@@ -1,0 +1,17 @@
+# Every time-warp rate for 60 s each (the sampler of the Recorder part records the frame cost meanwhile), then back to 0.
+# Needs a save that is flying in space or on a runway where warping is allowed ($SAVE). About 8 minutes.
+load $SAVE
+mark warp-start
+warp 1
+sleep 60
+warp 2
+sleep 60
+warp 3
+sleep 60
+warp 4
+sleep 60
+warp 5
+sleep 60
+warp 0
+sleep 10
+mark warp-end

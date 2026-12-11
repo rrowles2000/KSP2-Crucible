@@ -1,0 +1,15 @@
+# What each scene load leaves on the memory heap: load, heap census "a", load three more times, heap census "b".
+# Compare a and b in the report (needs the Leaks part for the census; without it the loads still run). Needs a flight save
+# ($SAVE). The census takes minutes. About 15 minutes.
+load $SAVE
+sleep 20
+heap a
+load $SAVE
+sleep 15
+load $SAVE
+sleep 15
+load $SAVE
+sleep 15
+load $SAVE
+sleep 20
+heap b

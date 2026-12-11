@@ -1,0 +1,33 @@
+# Every scene twice: load the chosen save, then flight map, KSC, VAB, R&D, tracking station, mission control and training
+# centre, load again and repeat. Finds what each scene change leaves behind (leaks, exceptions, hitches). About 10 minutes.
+# Needs a save that opens in flight ($SAVE).
+load $SAVE
+map on
+map off
+scene ksc
+scene vab 15
+scene ksc
+scene rd
+scene ksc
+scene tracking
+scene ksc
+scene mission
+scene ksc
+scene training
+scene ksc
+load $SAVE
+map on
+map off
+scene ksc
+scene vab 15
+scene ksc
+scene rd
+scene ksc
+scene tracking
+scene ksc
+scene mission
+scene ksc
+scene training
+scene ksc
+load $SAVE
+sleep 10

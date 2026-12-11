@@ -1,0 +1,4 @@
+# Start check: waits for the main menu, lets it settle for 10 s, and ends. Run it at game start (queue it) after any mod change.
+# Needs no save. Look afterwards for exceptions and "part_off" lines in the report.
+menu
+sleep 10

@@ -9,7 +9,7 @@ one HTML report you can attach to a bug report.
 
 No Python, no extra tools, nothing to install beyond the mod folder.
 
-<!-- screenshot: the Crucible window, Status tab -->
+![The Crucible window, Status tab](docs/img/status.png)
 
 ## What it is not
 
@@ -52,7 +52,7 @@ Tabs:
 | Report | **Save report**, **Open**, and **Compare with...** an older session. See [docs/report.md](docs/report.md). |
 | Scan | **Scan game code** or **Scan a mod DLL...**. See [docs/scan.md](docs/scan.md). |
 
-<!-- screenshot: Leaks tab with a fault list -->
+![Leaks tab](docs/img/leaks.png)
 
 ## Five-minute tour
 
@@ -66,7 +66,7 @@ Tabs:
 Want a repeatable test? Open the Flights tab, choose `loads`, choose a save, press **Run now**. The game loads the save four
 times and checks memory between loads.
 
-<!-- screenshot: the top of report.html with verdicts -->
+![The top of a report](docs/img/report-html.png)
 
 ## Releases
 

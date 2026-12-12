@@ -5,7 +5,9 @@ load adds a bit, and the game slows down or runs out of memory after many loads.
 
 Crucible only **reports**. It never lets go of anything and never changes game data.
 
-Press **Ctrl+Alt+C**, open the **Leaks** tab. <!-- screenshot: Leaks tab -->
+Press **Ctrl+Alt+C**, open the **Leaks** tab.
+
+![Leaks tab](img/leaks.png)
 
 ## When verdicts are made
 

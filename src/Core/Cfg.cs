@@ -33,8 +33,8 @@ namespace Crucible.Core
             new Entry("core.toasts", "true", "show short messages top-centre"),
             new Entry("ui.x", "60", "window position / size (saved by the window)"),
             new Entry("ui.y", "60", "window position"),
-            new Entry("ui.w", "560", "window width"),
-            new Entry("ui.h", "520", "window height"),
+            new Entry("ui.w", "760", "window width"),
+            new Entry("ui.h", "640", "window height"),
         };
 
         public static event Action Changed;

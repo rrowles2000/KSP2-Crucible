@@ -86,8 +86,9 @@ namespace Crucible.Report
                 }
             }
             double perLoad = d.MonoMbPerLoad;
-            if (!double.IsNaN(perLoad) && perLoad >= 20)
-                add(perLoad >= 100 ? 0 : 1, "mono|perload", "", $"Mono heap grew {F(perLoad, "#,##0")} MB per scene load on average (loads.csv).", "loads");
+            // Mono "used" memory includes garbage not yet collected, so this is only a hint; a heap census pair is the real answer
+            if (!double.IsNaN(perLoad) && perLoad >= 50 && d.Heap == null)
+                add(1, "mono|perload", "", $"Mono memory in use rose about {F(perLoad, "#,##0")} MB per repeat scene load (loads.csv; includes garbage not yet collected - take a heap census before and after to confirm a leak).", "loads");
 
             // loads
             if (d.Loads != null && d.Loads.Count > 0)

@@ -410,7 +410,9 @@ namespace Crucible.Report
             {
                 if (Loads != null)
                 {
-                    var after = SceneLoads.Where(l => !double.IsNaN(l.MonoAfter)).Select(l => l.MonoAfter).ToList();
+                    // the first load into each scene fills caches once: count growth only between repeat loads of the same scene
+                    var seen = new HashSet<string>();
+                    var after = SceneLoads.Where(l => !double.IsNaN(l.MonoAfter) && !seen.Add(l.To ?? "")).Select(l => l.MonoAfter).ToList();
                     if (after.Count >= 3) return (after[after.Count - 1] - after[0]) / (after.Count - 1);
                 }
                 return double.NaN;

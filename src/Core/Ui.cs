@@ -22,6 +22,7 @@ namespace Crucible.Core
         static Hotkey show = new Hotkey(), mark = new Hotkey();
         static string markLabel = "";
         static GUIStyle toastStyle;
+        static Texture2D bg;
         const int WindowId = 0x435255;
 
         public static bool Visible => visible;
@@ -52,7 +53,7 @@ namespace Crucible.Core
 
         internal static void Init()
         {
-            rect = new Rect((float)Cfg.Num("ui.x", 60), (float)Cfg.Num("ui.y", 60), (float)Cfg.Num("ui.w", 560), (float)Cfg.Num("ui.h", 520));
+            rect = new Rect((float)Cfg.Num("ui.x", 60), (float)Cfg.Num("ui.y", 60), (float)Cfg.Num("ui.w", 760), (float)Cfg.Num("ui.h", 640));
             ReadKeys();
             Cfg.Changed += ReadKeys;
             Tab("Status", 0, StatusTab);
@@ -112,6 +113,8 @@ namespace Crucible.Core
             DrawToasts();
             if (!visible) return;
             var before = rect;
+            if (bg == null) { bg = new Texture2D(1, 1); bg.SetPixel(0, 0, new Color(0.08f, 0.09f, 0.11f, 0.94f)); bg.Apply(); }
+            GUI.DrawTexture(rect, bg);      // opaque backing: the default window is see-through and unreadable over a bright scene
             rect = GUILayout.Window(WindowId, rect, DrawWindow, "Crucible " + Plugin.Version + "   (" + show.Text + " to hide)",
                 GUILayout.MinWidth(420), GUILayout.MinHeight(300));
             rect.x = Mathf.Clamp(rect.x, 0, Mathf.Max(0, Screen.width - 80));
@@ -129,8 +132,11 @@ namespace Crucible.Core
                     for (int i = 0; i < tabs.Count; i++) titles[i] = tabs[i].Title;
                     current = Mathf.Clamp(GUILayout.Toolbar(current, titles), 0, tabs.Count - 1);
                     var t = tabs[current];
-                    t.Scroll = GUILayout.BeginScrollView(t.Scroll);
-                    Safe.Run(Parts.PartOf(t.Draw), "tab " + t.Title, t.Draw);
+                    t.Scroll = GUILayout.BeginScrollView(t.Scroll, false, false);
+                    bool wrap = GUI.skin.label.wordWrap; GUI.skin.label.wordWrap = true;     // long lines wrap instead of scrolling sideways
+                    GUILayout.BeginVertical(GUILayout.Width(Mathf.Max(200, rect.width - 40)));
+                    try { Safe.Run(Parts.PartOf(t.Draw), "tab " + t.Title, t.Draw); }
+                    finally { GUILayout.EndVertical(); GUI.skin.label.wordWrap = wrap; }
                     GUILayout.EndScrollView();
                 }
             }

@@ -174,12 +174,17 @@ namespace Crucible.Core
             }
 
             GUILayout.Space(6);
-            GUILayout.Label($"Hook check: {Bindings.Count(Bindings.State.OK)} OK, {Bindings.Count(Bindings.State.MOVED)} moved, {Bindings.Count(Bindings.State.MISSING)} missing");
+            int nOk = Bindings.Count(Bindings.State.OK), nMoved = Bindings.Count(Bindings.State.MOVED), nMissing = Bindings.Count(Bindings.State.MISSING);
+            var old = GUI.color;
+            GUI.color = nMissing > 0 ? new Color(1f, 0.35f, 0.3f) : nMoved > 0 ? new Color(1f, 0.75f, 0.2f) : new Color(0.4f, 0.9f, 0.4f);
+            GUILayout.Label($"Hook check: {nOk} OK, {nMoved} moved, {nMissing} missing" + (nMissing > 0 ? "  - some features are off" : nMoved > 0 ? "  - found under another name" : "  - all hooks found"));
             foreach (string line in Bindings.Report())
             {
                 if (line.StartsWith("OK")) break;
+                GUI.color = line.StartsWith("MISSING") ? new Color(1f, 0.35f, 0.3f) : new Color(1f, 0.75f, 0.2f);
                 GUILayout.Label("  " + line);
             }
+            GUI.color = old;
 
             GUILayout.Space(6);
             GUILayout.Label("Parts");

@@ -82,8 +82,11 @@ namespace Crucible.Report
                 var path = new StringBuilder();
                 var clipped = new StringBuilder();
                 bool pen = false;
+                double prevX = double.NaN, gap = Math.Max(2.1, 2.2 * (x1 - x0) / 900);    // rows are 1 s apart; a bigger hole (a load) breaks the line
                 foreach (var p in pts)
                 {
+                    if (!double.IsNaN(prevX) && p.Item1 - prevX > gap) pen = false;
+                    prevX = p.Item1;
                     if (double.IsNaN(p.Item2)) { pen = false; continue; }
                     path.Append(pen ? "L" : "M").Append(N(px(p.Item1))).Append(',').Append(N(py(p.Item2)));
                     pen = true;

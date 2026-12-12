@@ -11,7 +11,7 @@ call that changes anything is the heap census's pause (`UniverseModel.SetTimePau
 |---|---|
 | `leaks.verdict_delay_s` (5) after each scene load | bus verdicts + strays check -> `subs.csv` rows, Player.log lines `[Crucible.Leaks] [bus] ...` / `[strays] ...`, the `leaks.csv` row |
 | "Verdicts now" button, or every `leaks.verdict_s` (0 = off) | the same verdicts -> `subs.csv` rows (no `leaks.csv` row) |
-| "Heap census" button, `Crucible.Leaks.Census.Run(label)` (flights), or `leaks.census_after_load_s` after each load when `leaks.census_after_load=true` | `heap-<label>.csv` (after-load censuses are labelled `load<N>`) |
+| "Heap census" button, `Crucible.Leaks.Census.Run(label)` (flights), or `leaks.census_after_load_s` (0 = right after the verdicts) after each load when `leaks.census_after_load=true` | `heap-<label>.csv` (after-load censuses are labelled `load<N>`) |
 
 When an after-load census is due, that load's `leaks.csv` row waits for it (and gets its numbers); if the next load
 starts first, the row is written without them.
@@ -94,7 +94,7 @@ gives totals, old craft still referenced, the top 3 holders and the top 5 never-
 | leaks.bus | true | message bus watch (read at start: a Harmony postfix on MessageCenter.Subscribe; off later = verdicts skipped) |
 | leaks.strays | true | strays sweeps and check |
 | leaks.census_after_load | false | heap census after each load (pauses the game for minutes) |
-| leaks.census_after_load_s | 60 | ... this many seconds after the load (0 = off) |
+| leaks.census_after_load_s | 0 | ... this many seconds after the load (0 = as soon as the verdicts are done) |
 | leaks.verdict_delay_s | 5 | seconds after a load before the verdicts |
 | leaks.verdict_s | 0 | also judge every N s (0 = off) |
 | leaks.scan_s | 10 | seconds between cheap sweeps that note first-seen loads of update-list items and input handlers (the bus is read in full only at load start, at verdicts and once after start; its Subscribe postfix sees the rest) |

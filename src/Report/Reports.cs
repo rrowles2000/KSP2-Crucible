@@ -215,10 +215,13 @@ namespace Crucible.Report
             foreach (var l in d.Loads)
             {
                 bool slow = (!double.IsNaN(l.Seconds) && l.Seconds >= 8) || (!double.IsNaN(l.Worst10) && l.Worst10 >= 500);
-                t.RowCls(slow ? "bad" : null, l.Load.ToString(), Esc(l.To), F(l.Seconds), N0(l.Worst10), N0(l.GpuWait), N0(l.MonoBefore), N0(l.MonoAfter), N0(l.VramAfter));
+                bool boot = l.Load == 1;
+                if (boot) slow = false;
+                t.RowCls(slow ? "bad" : null, l.Load.ToString() + (boot ? " (game start)" : ""), Esc(l.To), F(l.Seconds), N0(l.Worst10), N0(l.GpuWait), N0(l.MonoBefore), N0(l.MonoAfter), N0(l.VramAfter));
             }
             b.Append(t.ToString());
             double mpl = d.MonoMbPerLoad;
+            if (d.StartLoad != null && !double.IsNaN(d.StartLoad.Seconds)) b.Append("<p>Game start took " + F(d.StartLoad.Seconds) + " s (load 1, start-up: not in the scene-load figures below).</p>");
             b.Append("<p>Average " + F(d.AvgLoadSeconds) + " s per load" + (double.IsNaN(mpl) ? "." : ", Mono heap " + (mpl >= 0 ? "+" : "") + F(mpl) + " MB per load (first to last).") + "</p>");
         }
 

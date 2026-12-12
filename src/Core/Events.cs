@@ -170,19 +170,49 @@ namespace Crucible.Core
         }
 
         // Persistent subscriptions (they survive MessageCenter.Shutdown at each load); redone if the MessageCenter changes.
+        // The MessageCenter may exist before it is ready (its tables not built yet): not-ready is retried quietly every poll,
+        // is never an error, and success is logged once per MessageCenter.
+        static FieldInfo fMcSubs; static bool fMcLooked;
+        static int stateDoneFor, loadDoneFor;     // identity hash of the MessageCenter each message type is subscribed on
+        static bool McReady(object mc)
+        {
+            if (mc is UnityEngine.Object uo && !uo) return false;                       // destroyed
+            if (!fMcLooked)
+            {
+                fMcLooked = true;
+                fMcSubs = Bindings.Field("Core", mc.GetType(), "_subscriptions", null, false);
+            }
+            if (fMcSubs != null && fMcSubs.GetValue(mc) == null) return false;           // tables not built yet
+            return true;
+        }
+
         static void Subscribe(object game)
         {
             if (mSubscribe == null || pMessages == null || tAction == null) return;
-            var mc = pMessages.GetValue(game);
-            if (mc == null) return;
+            object mc;
+            try { mc = pMessages.GetValue(game); } catch (TargetInvocationException) { return; }   // not ready
+            if (mc == null || !McReady(mc)) return;
             int id = RuntimeHelpers.GetHashCode(mc);
             if (id == subscribedTo) return;
-            subscribedTo = id;
             var flags = BindingFlags.NonPublic | BindingFlags.Static;
-            if (tStateMsg != null)
-                mSubscribe.Invoke(mc, new object[] { tStateMsg, Delegate.CreateDelegate(tAction, typeof(Events).GetMethod(nameof(OnStateMessage), flags)), false, true });
-            if (tLoadMsg != null)
-                mSubscribe.Invoke(mc, new object[] { tLoadMsg, Delegate.CreateDelegate(tAction, typeof(Events).GetMethod(nameof(OnLoadMessage), flags)), false, true });
+            try
+            {
+                if (tStateMsg != null && stateDoneFor != id)
+                {
+                    mSubscribe.Invoke(mc, new object[] { tStateMsg, Delegate.CreateDelegate(tAction, typeof(Events).GetMethod(nameof(OnStateMessage), flags)), false, true });
+                    stateDoneFor = id;
+                }
+                if (tLoadMsg != null && loadDoneFor != id)
+                {
+                    mSubscribe.Invoke(mc, new object[] { tLoadMsg, Delegate.CreateDelegate(tAction, typeof(Events).GetMethod(nameof(OnLoadMessage), flags)), false, true });
+                    loadDoneFor = id;
+                }
+            }
+            catch (TargetInvocationException e) when (e.InnerException is NullReferenceException)
+            {
+                return;     // game's MessageCenter not ready yet: try again next poll, quietly
+            }
+            subscribedTo = id;
             Log.Info("Core", "subscribed to the game's state / load messages");
         }
 

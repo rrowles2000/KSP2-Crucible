@@ -31,6 +31,9 @@ namespace Crucible.Recorder
             }
             var tWarp = warpOf != null ? ((PropertyInfo)warpOf).PropertyType : null;
             if (tWarp != null) rate = Bindings.Property("Recorder", tWarp, "CurrentRateIndex", null, false);
+            // the vessel's members, registered now (not at the first vessel) so they show in bindings.csv / the hook check
+            var tVes = Bindings.Type("Recorder", "KSP.Sim.impl.VesselComponent", false);
+            if (tVes != null) cache = Make(tVes);
         }
 
         static object Get(MemberInfo m, object o)
@@ -50,7 +53,10 @@ namespace Crucible.Recorder
         {
             var view = Get(viewOf, game);
             if (view == null || tryActive == null) return null;
-            var args = new object[1];
+            // TryGetActiveSimVessel(out VesselComponent, bool requireValidInSim = true): reflection needs every argument
+            var ps = tryActive.GetParameters();
+            var args = new object[ps.Length];
+            for (int i = 1; i < ps.Length; i++) args[i] = ps[i].HasDefaultValue ? ps[i].DefaultValue : (ps[i].ParameterType.IsValueType ? Activator.CreateInstance(ps[i].ParameterType) : null);
             return (bool)tryActive.Invoke(view, args) ? args[0] : null;
         }
 
@@ -68,12 +74,16 @@ namespace Crucible.Recorder
         static Props For(Type t)
         {
             if (cache != null && cache.type == t) return cache;
+            // a subclass of the registered type: the same members, found on the subclass
+            return cache = Make(t);
+        }
+
+        static Props Make(Type t)
+        {
             var p = new Props { type = t };
-            const BindingFlags F = BindingFlags.Public | BindingFlags.Instance;
-            p.alt = Bindings.Property("Recorder", t, "AltitudeFromSeaLevel", typeof(double), false) ?? t.GetProperty("AltitudeFromSeaLevel", F);
-            p.srfVel = Bindings.Property("Recorder", t, "SurfaceVelocity", null, false) ?? t.GetProperty("SurfaceVelocity", F);
-            p.body = t.GetProperty("mainBody", F);
-            cache = p;
+            p.alt = Bindings.Property("Recorder", t, "AltitudeFromSeaLevel", typeof(double), false);
+            p.srfVel = Bindings.Property("Recorder", t, "SurfaceVelocity", null, false);
+            p.body = Bindings.Property("Recorder", t, "mainBody", null, false);
             return p;
         }
 

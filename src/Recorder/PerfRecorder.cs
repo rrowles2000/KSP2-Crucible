@@ -25,7 +25,7 @@ namespace Crucible.Recorder
         double prevUpdateStart, prevLateEnd, prevEndOfFrame;
         string summary = "waiting for the first second ...";
 
-        ProfilerRecorder rDraw, rBatch, rSetPass, rTris, rVerts, rGcAlloc;
+        ProfilerRecorder rSetPass, rTris, rVerts;      // draw calls / batches / GC alloc counters do not exist in this player build (PerfLog's are blank too)
         readonly FrameTiming[] timings = new FrameTiming[1];
         Census census;
         double nextSlow;                 // once-a-second housekeeping (config switches, census)
@@ -44,18 +44,15 @@ namespace Crucible.Recorder
         static string Header =>
             "t_real,load,game_state,frames,fps,ft_avg_ms,ft_p50_ms,ft_p95_ms,ft_p99_ms,ft_max_ms,frame_ms_p50,frame_ms_p95,frame_ms_max," +
             "fixed_scripts_ms,physics_ms,fixed_steps,update_ms,render_ms,other_ms,gpu_wait_ms,gpu_ms,cpu_main_ms,cpu_render_ms," +
-            "draw_calls,batches,setpass,tris,verts,gc_alloc_kb,gc0,gc1,gc2,mono_mb,unity_mb,vram_mb,vram_budget_mb,tex_mb,warp,body,alt_m,srf_speed";
+            "setpass,tris,verts,gc0,gc1,gc2,mono_mb,unity_mb,vram_mb,vram_budget_mb,tex_mb,warp,body,alt_m,srf_speed";
 
         void Awake()
         {
             me = this;
             tickBody = Tick;
-            rDraw = Rec(ProfilerCategory.Render, "Draw Calls Count");
-            rBatch = Rec(ProfilerCategory.Render, "Batches Count");
             rSetPass = Rec(ProfilerCategory.Render, "SetPass Calls Count");
             rTris = Rec(ProfilerCategory.Render, "Triangles Count");
             rVerts = Rec(ProfilerCategory.Render, "Vertices Count");
-            rGcAlloc = Rec(ProfilerCategory.Memory, "GC Allocated In Frame");
             gc0 = GC.CollectionCount(0); gc1 = GC.CollectionCount(1); gc2 = GC.CollectionCount(2);
             secStart = lastFrameStart = FrameClock.Ms;
             census = new Census();
@@ -81,7 +78,7 @@ namespace Crucible.Recorder
             Events.SceneLoadStarted -= OnLoadStart;
             Events.SceneLoadFinished -= OnLoadEnd;
             FlushLoad();
-            rDraw.Dispose(); rBatch.Dispose(); rSetPass.Dispose(); rTris.Dispose(); rVerts.Dispose(); rGcAlloc.Dispose();
+            rSetPass.Dispose(); rTris.Dispose(); rVerts.Dispose();
         }
 
         void OnDestroy() { if (me == this) me = null; }
@@ -260,8 +257,7 @@ namespace Crucible.Recorder
                     Math.Round(p99, 3), Math.Round(max, 3), Math.Round(p50, 3), Math.Round(p95, 3), Math.Round(max, 3),
                     Math.Round(sumFixedScr / n, 3), Math.Round(sumPhys / n, 3), Math.Round((double)sumSteps / n, 2), Math.Round(sumUpdate / n, 3),
                     Math.Round(sumRender / n, 3), Math.Round(sumOther / n, 3), Math.Round(sumOther / n, 3), Math.Round(gpu, 3), Math.Round(cpuMain, 3), Math.Round(cpuRender, 3),
-                    Rc(rDraw), Rc(rBatch), Rc(rSetPass), Rc(rTris), Rc(rVerts),
-                    rGcAlloc.Valid ? (object)Math.Round(rGcAlloc.LastValue / 1024.0, 1) : "",
+                    Rc(rSetPass), Rc(rTris), Rc(rVerts),
                     g0 - gc0, g1 - gc1, g2 - gc2, Math.Round(monoMb, 1), Math.Round(unityMb, 1), Math.Round(vram, 0), Math.Round(vramBudget, 0), Math.Round(texMb, 0),
                     Flight.Warp(), body, alt, spd);
             }

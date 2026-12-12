@@ -23,6 +23,8 @@ namespace Crucible.Flights
         internal static bool Begin(out string why)
         {
             why = null;
+            Hooks.Register();
+            if (!Hooks.SaveGuardOk) { why = "save-protection hooks missing (see bindings.csv, part Flights)"; return false; }
             try
             {
                 if (!patched)

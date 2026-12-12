@@ -17,8 +17,7 @@ Column names match PerfLog's where the meaning is the same, so the two can be co
 - `other_ms` - what is left of the frame time: present, vsync, waiting for the GPU, coroutines.
 - `gpu_wait_ms` - the same figure as `other_ms`, named for what it mostly is (time the frame waited, CPU idle).
 - `gpu_ms`, `cpu_main_ms`, `cpu_render_ms` - Unity's frame timings (often empty in this game build); `gpu_ms` falls back to the GPU probe when it is on.
-- `draw_calls`, `batches`, `setpass`, `tris`, `verts` - Unity's render counters for the latest frame.
-- `gc_alloc_kb` - managed memory allocated in the latest frame (KB).
+- `setpass`, `tris`, `verts` - Unity's render counters for the latest frame. (Draw calls, batches and per-frame GC allocation were dropped: this player build has no such counters, they were always empty.)
 - `gc0`, `gc1`, `gc2` - garbage collections of each generation in this second.
 - `mono_mb` - managed heap in use (MB). `unity_mb` - memory Unity has allocated (MB).
 - `vram_mb` - GPU memory the game uses (DXGI). `vram_budget_mb` - what the system lets it use. `tex_mb` - Unity's current texture memory (MB).

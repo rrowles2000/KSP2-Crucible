@@ -4,7 +4,7 @@
 rewritten: your edits stay, and keys added by a newer version are appended at the end.
 
 Format: `key=value`, one per line. `#` starts a comment. Booleans are `true` / `false`. The file is checked every 2 seconds, so
-most changes work without a restart. Exceptions are noted below. The Status tab toggles write the on/off keys for you.
+most changes work without a restart. Keys marked **(start)** are read once when the game starts: change them, then restart. The Status tab toggles write the on/off keys for you.
 
 Keys are grouped by part. (This table is made from the keys in the source.)
 
@@ -12,22 +12,22 @@ Keys are grouped by part. (This table is made from the keys in the source.)
 
 | Key | Default | Meaning |
 |---|---|---|
-| `core.keep_sessions` | 20 | keep the newest N session folders in `logs/`; older ones are deleted at start |
+| `core.keep_sessions` | 20 | (start) keep the newest N session folders in `logs/`; older ones are deleted at start |
 | `core.detour_guard` | true | repair Harmony 2.3.6 far-jump detours on Crucible's own patches (needed for patches to work) |
-| `core.exceptions` | true | capture every mod's exceptions to `exceptions.csv` / `events.csv` |
-| `core.hotkey` | ctrl+alt+c | show / hide the Crucible window |
-| `core.mark_key` | ctrl+alt+m | add a mark to the logs (label typed in the Status tab, else "mark N") |
+| `core.exceptions` | true | (start) capture every mod's exceptions to `exceptions.csv` / `events.csv` |
+| `core.hotkey` | ctrl+alt+c | (start) show / hide the Crucible window |
+| `core.mark_key` | ctrl+alt+m | (start) add a mark to the logs (label typed in the Status tab, else "mark N") |
 | `core.toasts` | true | show short messages top-centre |
-| `ui.x` | 60 | window position (saved by the window) |
-| `ui.y` | 60 | window position |
-| `ui.w` | 560 | window width |
-| `ui.h` | 520 | window height |
+| `ui.x` | 60 | (start) window position (saved by the window) |
+| `ui.y` | 60 | (start) window position |
+| `ui.w` | 560 | (start) window width |
+| `ui.h` | 520 | (start) window height |
 
 ## Recorder
 
 | Key | Default | Meaning |
 |---|---|---|
-| `recorder.perf.enabled` | true | `perf.csv`: one row per second (fps, frame-time percentiles, breakdown, render counters, GC, memory, VRAM) |
+| `recorder.perf.enabled` | true | `perf.csv`: one row per second (fps, frame-time percentiles, breakdown, render counters, GC counts, memory, VRAM) |
 | `recorder.hitch.enabled` | true | `hitch.csv`: one row per hitch frame |
 | `recorder.hitch.ms` | 50 | a frame longer than this many ms is a hitch |
 | `recorder.hitch.factor` | 2.5 | ...or longer than this times the previous second's median frame |
@@ -46,10 +46,10 @@ Keys are grouped by part. (This table is made from the keys in the source.)
 
 | Key | Default | Meaning |
 |---|---|---|
-| `leaks.bus` | true | owner + verdict for every MessageCenter subscription after each load (`subs.csv`). Read at start: switching it off later skips the verdicts |
+| `leaks.bus` | true | owner + verdict for every MessageCenter subscription after each load (`subs.csv`). **(start)** the Harmony postfix is only installed at start; switching it off later only skips the verdicts, switching it on later needs a restart |
 | `leaks.strays` | true | update lists, input bindings and plain subscribers left from earlier loads (`subs.csv`) |
 | `leaks.census_after_load` | false | heap census after each load (`heap-<label>.csv`). **Pauses the game for about 1 to 5 minutes per load** |
-| `leaks.census_after_load_s` | 60 | with `leaks.census_after_load=true`: run the census this many seconds after each scene load (0 = off) |
+| `leaks.census_after_load_s` | 0 | with `leaks.census_after_load=true`: run the census this many seconds after each scene load (0 = as soon as the verdicts are done; never earlier than `leaks.verdict_delay_s` + 1) |
 | `leaks.verdict_delay_s` | 5 | seconds after each scene load before the verdicts (things settle) |
 | `leaks.verdict_s` | 0 | also judge every N seconds (0 = only after loads and on the button) |
 | `leaks.scan_s` | 10 | seconds between cheap sweeps that note the load update-list items and input handlers were first seen in |

@@ -206,6 +206,8 @@ namespace Crucible.Flights
         bool Step(float now)
         {
             float t = now - cmd_at;
+            string skip = Hooks.Check(cmd);
+            if (skip != null) { Note("NOT OK", "skipped: " + skip); return true; }
             var game = G.Game;
             switch (cmd)
             {

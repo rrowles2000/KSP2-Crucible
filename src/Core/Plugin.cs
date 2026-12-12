@@ -81,6 +81,8 @@ namespace Crucible.Core
             if (ended) return;
             ended = true;
             Log.Info("Core", "game quitting: closing session " + Session.Id);
+            // session.json says clean_exit now, so parts' quit-time work (the report) sees a clean ending; End() rewrites it with "ended".
+            try { Session.WriteJson(true); } catch (Exception e) { Log.Error("Core", "session.json: " + e); }
             Parts.StopAll();
             Events.Note("quit", "");
             Events.Stop();

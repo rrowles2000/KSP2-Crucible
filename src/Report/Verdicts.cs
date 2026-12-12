@@ -92,6 +92,8 @@ namespace Crucible.Report
             // loads
             if (d.Loads != null && d.Loads.Count > 0)
             {
+                var st = d.StartLoad;
+                if (st != null && !double.IsNaN(st.Seconds)) add(2, "loads|start", "", $"The game start took {F(st.Seconds)} s (start-up load, not counted in the scene-load figures).", "loads");
                 double avg = d.AvgLoadSeconds, worst = d.WorstAfterLoad;
                 if (!double.IsNaN(avg) && (avg >= 8 || (!double.IsNaN(worst) && worst >= 500)))
                 {
@@ -99,7 +101,7 @@ namespace Crucible.Report
                     add(avg >= 20 || worst >= 2000 ? 0 : 1, "loads|slow", "", $"Scene loads take {F(avg)} s on average{w}.", "loads");
                 }
                 else if (!double.IsNaN(avg))
-                    add(2, "loads|ok", "", $"{d.Loads.Count} scene {Plural(d.Loads.Count, "load", "loads")}, {F(avg)} s on average" + (double.IsNaN(worst) ? "." : $", worst frame after loading {N0(worst)} ms."), "loads");
+                    add(2, "loads|ok", "", $"{d.LoadCount} scene {Plural(d.LoadCount, "load", "loads")}, {F(avg)} s on average" + (double.IsNaN(worst) ? "." : $", worst frame after loading {N0(worst)} ms."), "loads");
             }
 
             // frame rate

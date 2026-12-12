@@ -17,10 +17,13 @@ namespace Crucible.Leaks
 
         public static readonly Cfg.Entry[] CfgDefaults =
         {
+            new Cfg.Entry("leaks.bus", "true", "message bus watch: owner + verdict for every MessageCenter subscription (read at start only: a Harmony postfix on Subscribe)"),
+            new Cfg.Entry("leaks.strays", "true", "strays: update lists, input bindings, plain subscribers left from earlier loads (switchable at run time)"),
+            new Cfg.Entry("leaks.census_after_load", "false", "heap census after each scene load (pauses the game for 1-5 minutes per load; switchable at run time)"),
             new Cfg.Entry("leaks.verdict_delay_s", "5", "seconds after each scene load before the bus / strays verdicts (things settle)"),
             new Cfg.Entry("leaks.verdict_s", "0", "also judge every N seconds in flight (0 = only after loads and on the button)"),
             new Cfg.Entry("leaks.scan_s", "10", "seconds between cheap sweeps that note the load update-list items / input handlers were first seen in"),
-            new Cfg.Entry("leaks.census_after_load_s", "60", "with leaks.census_after_load=true: heap census N s after each scene load (0 = off; pauses the game for minutes)"),
+            new Cfg.Entry("leaks.census_after_load_s", "0", "with leaks.census_after_load=true: heap census N s after each scene load (0 = as soon as the verdicts are done; at least verdict_delay_s + 1)"),
         };
 
         const string RBus = "Leaks: message bus", RStrays = "Leaks: strays", RCensus = "Leaks: census after load";
@@ -81,7 +84,7 @@ namespace Crucible.Leaks
                 double now = Clock.Now;
                 verdictAt = now + Cfg.Num("leaks.verdict_delay_s", 5);
                 double c = Cfg.Num("leaks.census_after_load_s", 0);
-                if (c > 0 && Recorders.On(RCensus)) { censusAt = now + Math.Max(c, Cfg.Num("leaks.verdict_delay_s", 5) + 1); censusLoad = Events.LoadNumber; }
+                if (Recorders.On(RCensus)) { censusAt = now + Math.Max(c, Cfg.Num("leaks.verdict_delay_s", 5) + 1); censusLoad = Events.LoadNumber; }
             });
         }
 

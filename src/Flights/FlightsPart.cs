@@ -34,6 +34,7 @@ namespace Crucible.Flights
 
         public void Start()
         {
+            Hooks.Register();
             Refresh();
             Safe.Run(Name, "readqueue", ReadQueue);
             Ui.Tab("Flights", 40, () => Safe.Run(Name, "tab", Draw));

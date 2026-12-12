@@ -219,7 +219,10 @@ namespace Crucible.Report
         public static bool BadVerdict(string v)
         {
             v = (v ?? "").ToLowerInvariant();
-            return v.Contains("outlived") || v.Contains("double") || v.Contains("stray") || v.Contains("never") || v.Contains("kept") || v.Contains("leak");
+            // docs/formats-leaks.md: bad = OUTLIVED, DOUBLE, STRAY, destroyed, missed, event-never-unsubscribed, old craft.
+            // Not bad: kept (normal service), gone (let go properly), LIVE (owner model wrong for it, informational, should be 0).
+            if (v == "kept" || v == "gone" || v == "live" || v == "live?") return false;
+            return v.Contains("outlived") || v.Contains("double") || v.Contains("stray") || v.Contains("destroyed") || v.Contains("missed") || v.Contains("never") || v.Contains("old craft");
         }
 
         void ReadSubs()
@@ -386,14 +389,18 @@ namespace Crucible.Report
             }
         }
 
+        // Load 1 is the game's own start-up load: shown separately, left out of the scene-load average / worst / growth.
+        public LoadRow StartLoad => Loads == null || Loads.Count == 0 || Loads[0].Load != 1 ? null : Loads[0];
+        public List<LoadRow> SceneLoads => Loads == null ? new List<LoadRow>() : Loads.Where(l => l.Load != 1).ToList();
+
         public double AvgLoadSeconds
         {
-            get { var v = Loads == null ? new List<double>() : Loads.Where(l => !double.IsNaN(l.Seconds)).Select(l => l.Seconds).ToList(); return v.Count == 0 ? double.NaN : v.Average(); }
+            get { var v = SceneLoads.Where(l => !double.IsNaN(l.Seconds)).Select(l => l.Seconds).ToList(); return v.Count == 0 ? double.NaN : v.Average(); }
         }
 
         public double WorstAfterLoad
         {
-            get { var v = Loads == null ? new List<double>() : Loads.Where(l => !double.IsNaN(l.Worst10)).Select(l => l.Worst10).ToList(); return v.Count == 0 ? double.NaN : v.Max(); }
+            get { var v = SceneLoads.Where(l => !double.IsNaN(l.Worst10)).Select(l => l.Worst10).ToList(); return v.Count == 0 ? double.NaN : v.Max(); }
         }
 
         // Mono heap growth per load from loads.csv (after - before of the next load), falling back to perf.csv samples.
@@ -403,13 +410,13 @@ namespace Crucible.Report
             {
                 if (Loads != null)
                 {
-                    var after = Loads.Where(l => !double.IsNaN(l.MonoAfter)).Select(l => l.MonoAfter).ToList();
+                    var after = SceneLoads.Where(l => !double.IsNaN(l.MonoAfter)).Select(l => l.MonoAfter).ToList();
                     if (after.Count >= 3) return (after[after.Count - 1] - after[0]) / (after.Count - 1);
                 }
                 return double.NaN;
             }
         }
 
-        public int LoadCount => Loads == null ? 0 : Loads.Count;
+        public int LoadCount => SceneLoads.Count;
     }
 }

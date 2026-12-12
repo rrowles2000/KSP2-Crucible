@@ -265,13 +265,52 @@ namespace Crucible.Leaks
             return new Owner { kind = kind, id = id, how = how };
         }
 
+        // Unity object id still valid? Prefers Resources.EntityIdIsValid (newer Unity), falls back to InstanceIDIsValid; both by
+        // reflection so a Unity change cannot break the build (and no obsolete warning). Unknown = treated as valid (not dead).
+        static Func<int, bool> idValid;
+        static bool IdValid(int id)
+        {
+            if (idValid == null) idValid = MakeIdValid();
+            return idValid(id);
+        }
+
+        static Func<int, bool> MakeIdValid()
+        {
+            try
+            {
+                var res = typeof(Resources);
+                var flags = System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static;
+                foreach (var m in res.GetMethods(flags))
+                {
+                    if (m.Name != "EntityIdIsValid" || m.GetParameters().Length != 1) continue;
+                    var pt = m.GetParameters()[0].ParameterType;
+                    if (pt == typeof(int)) { var mm = m; return i => (bool)mm.Invoke(null, new object[] { i }); }
+                    System.Reflection.MethodInfo conv = null;
+                    foreach (var c in pt.GetMethods(flags))
+                        if ((c.Name == "op_Implicit" || c.Name == "op_Explicit") && c.ReturnType == pt && c.GetParameters().Length == 1 && c.GetParameters()[0].ParameterType == typeof(int)) { conv = c; break; }
+                    if (conv == null)
+                        foreach (var c in pt.GetMethods(flags))
+                            if (c.Name == "FromULong" && c.GetParameters().Length == 1) { conv = c; break; }
+                    if (conv != null)
+                    {
+                        var mm = m; var cc = conv; bool ul = cc.GetParameters()[0].ParameterType == typeof(ulong);
+                        return i => (bool)mm.Invoke(null, new object[] { cc.Invoke(null, new object[] { ul ? (object)(ulong)i : i }) });
+                    }
+                }
+                var old = res.GetMethod("InstanceIDIsValid", flags, null, new[] { typeof(int) }, null);
+                if (old != null) return i => (bool)old.Invoke(null, new object[] { i });
+            }
+            catch (Exception e) { Log.Warn("Leaks", "Unity id validity check not available: " + e.Message); }
+            return i => true;
+        }
+
         // Has the owner died? liveIds null = universe not readable: craft / part owners count as alive.
         internal static bool OwnerDead(Owner o, int loadNow, HashSet<string> liveIds)
         {
             switch (o.kind)
             {
                 case KCraft: case KPart: return liveIds != null && !liveIds.Contains(o.id);
-                case KObject: return int.TryParse(o.id, out int iid) && iid != 0 && !Resources.InstanceIDIsValid(iid);
+                case KObject: return int.TryParse(o.id, out int iid) && iid != 0 && !IdValid(iid);
                 case KLoad: return int.TryParse(o.id, out int l) && l < loadNow;
                 default: return false;
             }

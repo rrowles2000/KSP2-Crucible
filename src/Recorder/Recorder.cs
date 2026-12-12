@@ -96,12 +96,17 @@ namespace Crucible.Recorder
         public static double updateStart, lateEnd, endOfFrame;
     }
 
+    // The brackets take their timestamp FIRST (before any wrapper, delegate call or flag check), exactly like PerfLog's, so the
+    // measured spans hold none of Crucible's own bookkeeping. try/catch instead of Safe.Run: a stamp cannot fail, and a
+    // fault here only costs one sample.
     [DefaultExecutionOrder(-32000)]
     internal class PerfEarly : MonoBehaviour
     {
-        Action fixedBody;
-        void Awake() { fixedBody = () => { Frame.fixedStart = FrameClock.Ms; Frame.fixedSteps++; }; }
-        void FixedUpdate() { if (RecorderPart.On) Safe.Run("Recorder", "early.fixed", fixedBody); }
+        void FixedUpdate()
+        {
+            double t = FrameClock.Ms;
+            try { if (RecorderPart.On) { Frame.fixedStart = t; Frame.fixedSteps++; } } catch (Exception e) { Safe.Fault("Recorder", "early.fixed", e); }
+        }
     }
 
     [DefaultExecutionOrder(32000)]
@@ -109,29 +114,42 @@ namespace Crucible.Recorder
     {
         static readonly WaitForFixedUpdate waitFixed = new WaitForFixedUpdate();
         static readonly WaitForEndOfFrame waitEnd = new WaitForEndOfFrame();
-        Action fixedBody, lateBody, afterPhysics, endBody;
-
-        void Awake()
-        {
-            fixedBody = () => { Frame.fixedScriptsEnd = FrameClock.Ms; Frame.fixedScriptsAcc += Frame.fixedScriptsEnd - Frame.fixedStart; };
-            lateBody = () => { Frame.lateEnd = FrameClock.Ms; };
-            afterPhysics = () => { Frame.physicsAcc += FrameClock.Ms - Frame.fixedScriptsEnd; };
-            endBody = () => { Frame.endOfFrame = FrameClock.Ms; };
-        }
 
         void Start() { StartCoroutine(AfterPhysics()); StartCoroutine(EndOfFrame()); }
-        void FixedUpdate() { if (RecorderPart.On) Safe.Run("Recorder", "late.fixed", fixedBody); }
-        void LateUpdate() { if (RecorderPart.On) Safe.Run("Recorder", "late.late", lateBody); }
 
-        // A coroutine body that throws would end the coroutine: each step is guarded, the loop survives.
+        void FixedUpdate()
+        {
+            double t = FrameClock.Ms;
+            try { if (RecorderPart.On) { Frame.fixedScriptsEnd = t; Frame.fixedScriptsAcc += t - Frame.fixedStart; } } catch (Exception e) { Safe.Fault("Recorder", "late.fixed", e); }
+        }
+
+        void LateUpdate()
+        {
+            double t = FrameClock.Ms;
+            try { if (RecorderPart.On) Frame.lateEnd = t; } catch (Exception e) { Safe.Fault("Recorder", "late.late", e); }
+        }
+
+        // The loops never run user code outside try / catch, so a fault cannot end the coroutine.
+        // NOTE: WaitForFixedUpdate coroutines of every script resume in one pass; this one's position in that pass decides how
+        // much of the others' work lands in physics_ms (PerfLog has the same property, with its own position).
         IEnumerator AfterPhysics()
         {
-            while (RecorderPart.On) { yield return waitFixed; Safe.Run("Recorder", "late.afterPhysics", afterPhysics); }
+            while (RecorderPart.On)
+            {
+                yield return waitFixed;
+                double t = FrameClock.Ms;
+                try { Frame.physicsAcc += t - Frame.fixedScriptsEnd; } catch (Exception e) { Safe.Fault("Recorder", "late.afterPhysics", e); }
+            }
         }
 
         IEnumerator EndOfFrame()
         {
-            while (RecorderPart.On) { yield return waitEnd; Safe.Run("Recorder", "late.endOfFrame", endBody); }
+            while (RecorderPart.On)
+            {
+                yield return waitEnd;
+                double t = FrameClock.Ms;
+                try { Frame.endOfFrame = t; } catch (Exception e) { Safe.Fault("Recorder", "late.endOfFrame", e); }
+            }
         }
     }
 }

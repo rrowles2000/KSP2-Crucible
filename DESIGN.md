@@ -141,12 +141,12 @@ Old sessions: keep the newest `core.keep_sessions` (20) folders, delete older on
 | events.csv | Core | t_real,frame,load,game_state,kind,detail (kind: load_start, load_end, state, mark, exception, part_off, flight, toast) |
 | exceptions.csv | Core | t_real,load,mod,type,message,first_frame_of_stack (deduplicated count in report) |
 | bindings.csv | Core | part,kind,name,status,found_as |
-| perf.csv | Recorder | one row per second (PerfLog columns: see docs/formats.md, must keep t_real, load, game_state, fps, frame_ms_p50/p95/max, mono_mb, unity_mb, vram_mb, gpu_wait_ms) |
+| perf.csv | Recorder | one row per second (PerfLog columns: see docs/formats-*.md, must keep t_real, load, game_state, fps, frame_ms_p50/p95/max, mono_mb, unity_mb, vram_mb, gpu_wait_ms) |
 | hitch.csv | Recorder | one row per hitch frame |
 | scripts-<label>.csv | Recorder | sampler results: method, mod, self_ms, total_ms, calls_est |
 | loads.csv | Recorder | load,to,seconds,worst_frame_first10s_ms,first_gpu_wait_ms,mono_mb_before,mono_mb_after,vram_mb_after |
 | subs.csv | Leaks | per load verdict rows: load,mechanism,owner_kind,mod,type,handler,verdict,count |
-| heap-<label>.csv | Leaks | KzTest heap census format (see docs/formats.md) |
+| heap-<label>.csv | Leaks | KzTest heap census format (see docs/formats-*.md) |
 | leaks.csv | Leaks | per load summary: load,old_craft,destroyed_referenced,outlived_subs,double_subs,stray_updates,stray_inputs |
 | flight-<name>.txt + flight.csv | Flights | step log + pass/fail per expect |
 | scan-*.csv/txt | Scan | in builds/<build>/ (not per session) |

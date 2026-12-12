@@ -39,6 +39,12 @@ namespace Crucible.Core
             return state == 0x1000 && (prot & 0x101) == 0 && (!write || prot == 0x40);
         }
 
+        static bool Good(long cell, IntPtr buf)
+        {
+            if (!Ok(cell, buf, false)) return false;
+            return Ok(Marshal.ReadInt64((IntPtr)cell), buf, true);   // the cell must point to RWX (JIT) code
+        }
+
         public static void Check()
         {
             if (IntPtr.Size != 8) return;
@@ -55,7 +61,8 @@ namespace Crucible.Core
                         IntPtr p = m.MethodHandle.GetFunctionPointer(); long at = p.ToInt64();
                         if (!Ok(at, buf, false) || Marshal.ReadInt16(p) != 0x25FF) continue;         // not this kind of jump
                         int d = Marshal.ReadInt32(p, 2);
-                        if (Ok(at + 6 + d, buf, false)) continue;                                     // a good one
+                        if (Good(at + 6 + d, buf)) continue;                                          // a good one
+                        // Redux 0.2.9 (12 Dec): a cut-down address can land in mapped memory; "mapped" alone passed broken jumps.
                         string name = m.DeclaringType.Name + "." + m.Name;
                         // the cell is a fresh 64 KB block's start; only the low 32 bits of its address are left, so try every upper half
                         long low = (uint)(at + 6 + d), target = 0; int found = 0;

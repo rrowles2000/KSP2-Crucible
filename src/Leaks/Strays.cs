@@ -42,6 +42,23 @@ namespace Crucible.Leaks
 
         internal static bool Ok => G.StraysOk;
 
+        static int mainThread;
+
+        // Postfixes on GameInstance.Unregister*: an item that leaves an update list is forgotten, so one that comes back later
+        // is born again (as in Kaizen; without this a re-registered item looked "kept" from an earlier load). Observe only.
+        internal static void Start()
+        {
+            mainThread = System.Threading.Thread.CurrentThread.ManagedThreadId;
+            var post = typeof(Strays).GetMethod(nameof(UnregisterPostfix), System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic);
+            foreach (var m in G.Unregister) if (m != null) Patcher.Postfix(G.Part, m, post);
+        }
+
+        static void UnregisterPostfix(object __0)
+        {
+            if (__0 == null || System.Threading.Thread.CurrentThread.ManagedThreadId != mainThread) return;
+            Safe.Run(G.Part, "strays.unregister", () => born.Remove(RuntimeHelpers.GetHashCode(__0)));
+        }
+
         internal static void Stop() { born.Clear(); Clear(); }
 
         static void Clear()

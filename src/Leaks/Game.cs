@@ -23,6 +23,7 @@ namespace Crucible.Leaks
         static MethodInfo umAllSims, umAllVessels;
         internal static MethodInfo umSetPaused, mcSubscribe;
         internal static FieldInfo mcSubs, imDefs;
+        internal static readonly MethodInfo[] Unregister = new MethodInfo[3];     // GameInstance.UnregisterUpdate / Late / Fixed
         internal static readonly string[] ListNames = { "_updateList", "_pendingUpdateAdds", "_lateUpdateList", "_pendingLateUpdateAdds", "_fixedUpdateList", "_pendingFixedUpdateAdds" };
         internal static readonly string[] ListKinds = { "update", "update", "late", "late", "fixed", "fixed" };
         internal static readonly FieldInfo[] UpdateLists = new FieldInfo[6];
@@ -67,6 +68,11 @@ namespace Crucible.Leaks
                 m => m.GetParameters().Length == 4 && m.GetParameters()[0].ParameterType == typeof(Type) && typeof(Delegate).IsAssignableFrom(m.GetParameters()[1].ParameterType), false);
             if (GameInstance != null)
                 for (int i = 0; i < ListNames.Length; i++) UpdateLists[i] = Bindings.Field(Part, GameInstance, ListNames[i], null, i % 2 == 0);
+            if (GameInstance != null)
+            {
+                string[] un = { "UnregisterUpdate", "UnregisterLateUpdate", "UnregisterFixedUpdate" };
+                for (int i = 0; i < un.Length; i++) Unregister[i] = Bindings.Method(Part, GameInstance, un[i], null, m => m.GetParameters().Length == 1, false);
+            }
             imDefs = Bindings.Field(Part, InputManager, "InputDefinitions", null, false);
             var inputDef = Bindings.Type(Part, "KSP.Input.InputDefinition", false);
             idActions = Bindings.Property(Part, inputDef, "Actions", null, false);
@@ -180,9 +186,31 @@ namespace Crucible.Leaks
             return false;
         }
 
-        internal static string IdOf(object simObject) => Get(soGlobalId, simObject)?.ToString();
+        // A sim object's id for the owner model: GlobalId + identity hash. GlobalId alone is NOT enough: reloading the same save
+        // makes new sim objects with the same GlobalIds, so an owner by GlobalId never died at a reload (12 Dec fix: Kaizen's
+        // registry kills owners at UnloadAll; ours compares this key with the live sim objects).
+        internal static string IdOf(object simObject)
+        {
+            var g = Get(soGlobalId, simObject);
+            return g == null ? null : g + "#" + System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(simObject).ToString("x");
+        }
         internal static bool SimDestroyed(object so) => Get(soDestroyed, so) is bool b && b;
         internal static object SimObjectOf(object comp) => Get(ocSimObject, comp);
+
+        // every component template the game keeps in BuiltInObjectComponentDefList's statics (optional binding; main thread)
+        static Type defList; static bool defListBound;
+        internal static void ComponentTemplates(HashSet<object> into)
+        {
+            if (!defListBound) { defListBound = true; defList = Bindings.Type(Part, "KSP.Sim.BuiltInObjectComponentDefList", false); }
+            if (defList == null || ObjectComponent == null) return;
+            foreach (var f in defList.GetFields(BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic))
+            {
+                object v;
+                try { v = f.GetValue(null); } catch (Exception) { continue; }
+                if (Is(ObjectComponent, v)) into.Add(v);
+                else if (v is IEnumerable e && !(v is string)) foreach (var x in e) if (Is(ObjectComponent, x)) into.Add(x);
+            }
+        }
 
         internal static bool Is(Type t, object o) => t != null && o != null && t.IsInstanceOfType(o);
 

@@ -78,8 +78,14 @@ namespace Crucible.Leaks
         static void Adopt(Type t, Delegate cb, string site)
         {
             var k = new Key(t, cb);
-            if (recs.ContainsKey(k)) return;
             int load = Events.LoadNumber;
+            if (recs.TryGetValue(k, out var old))
+            {
+                // subscribed again (it let go and came back, e.g. a long-lived object re-subscribing at each load): born now,
+                // as Kaizen's record is (its let-go hooks forget the old one) - keeps Strays' "kept" comparable
+                if (site == "Subscribe" && !old.judged) old.load = load;
+                return;
+            }
             recs[k] = new Rec
             {
                 type = t.Name, handler = G.Handler(cb), mod = Mods.Of(cb), site = site, load = load,

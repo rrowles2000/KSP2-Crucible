@@ -51,7 +51,7 @@ One row per scene load (after its verdicts): `load,old_craft,destroyed_reference
 | Column | Meaning |
 |---|---|
 | load | `Events.LoadNumber` |
-| old_craft | craft (VesselComponent) no longer in the universe but still reachable on the heap - from that load's after-load census; blank without one. Target: 0 |
+| old_craft | craft (VesselComponent) no longer in the universe but still reachable on the heap (the game's component templates in BuiltInObjectComponentDefList excluded) - from that load's after-load census; blank without one. Target: 0 |
 | destroyed_referenced | destroyed Unity objects still referenced from C# (census `dead` rows of Unity types); blank without a census |
 | outlived_subs | OUTLIVED subscriptions found at this load's verdict |
 | double_subs | (type, handler, target) keys held twice or more |
@@ -78,7 +78,7 @@ estimates (64-bit Mono layout). Not seen: closed generic types' statics, thread 
 | sample | `Type :: chain` | 1 | 0 (an example chain for the 80 biggest types) |
 | old | type full name | objects reachable only through old objects (what cutting every hold would free) | bytes |
 | event | `EVENT <- SubscriberType` (the game's old named events, BaseGameEventObsolete) | subscribers | destroyed subscribers |
-| unsub | `HOLDER.field -> Decl.Method (target T destroyed\|old craft) (mod)`: **event never unsubscribed** - a delegate under a live holder whose target is old | delegate edges | distinct old targets |
+| unsub | `HOLDER.field -> Decl.Method (target T destroyed\|old craft) (mod)`: **event never unsubscribed** - a delegate under a live holder whose target is old, or whose target is a closure (lambda) capturing an old object | delegate edges | distinct old targets |
 
 `unsub` rows are new in Crucible (kzheap ignores kinds it does not know). They replace Kaizen's build-specific IL-site
 subscription patches: whatever the mechanism (C# event, delegate field, list of callbacks), a delegate kept by a live

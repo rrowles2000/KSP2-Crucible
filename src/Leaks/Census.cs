@@ -147,6 +147,9 @@ namespace Crucible.Leaks
             readonly HashSet<object> liveSims = new HashSet<object>(RefEq.I);
             readonly HashSet<object> liveVessels = new HashSet<object>(RefEq.I);
             readonly HashSet<object> oldCraft = new HashSet<object>(RefEq.I);
+            // the game's component definition templates (BuiltInObjectComponentDefList): never on a sim object, never old.
+            // Without this the VesselComponent template counted as "old craft 1" in every census (12 Dec).
+            readonly HashSet<object> templates = new HashSet<object>(RefEq.I);
             double gather_s;
             readonly bool vesselsRead;
 
@@ -159,6 +162,7 @@ namespace Crucible.Leaks
                 GatherStatics();
                 GatherHandles();
                 vesselsRead = G.LiveVessels(liveVessels);
+                G.ComponentTemplates(templates);
                 G.LiveSims(liveSims);
                 var t = new Thread(Run) { IsBackground = true, Name = "Crucible heap census", Priority = System.Threading.ThreadPriority.AboveNormal };
                 t.Start();
@@ -341,7 +345,7 @@ namespace Crucible.Leaks
                     c[0]++; c[1] += size;
                     if ((c[0] & 1023) == 1) sample[t] = o;     // an example object per type, ~1 in 1024
                     if (pass2) { if (!oldTypes.TryGetValue(t, out var oc)) oldTypes[t] = oc = new long[2]; oc[0]++; oc[1] += size; }
-                    bool oldVessel = Kind(t) == KVessel && (vesselsRead ? !liveVessels.Contains(o) : IsOld(o));
+                    bool oldVessel = Kind(t) == KVessel && !templates.Contains(o) && (vesselsRead ? !liveVessels.Contains(o) : IsOld(o));
                     if (oldVessel) oldCraft.Add(o);
                     if (IsDead(o) || oldVessel) dead[t] = dead.TryGetValue(t, out long d) ? d + 1 : 1;
                     cur = o;
@@ -421,6 +425,7 @@ namespace Crucible.Leaks
                 if (k == KPlain) return false;
                 if (k == KUnity) return IsDead(o);
                 if (liveSims.Count == 0) return false;      // universe not read: only destroyed Unity objects count
+                if (k != KSim && templates.Contains(o)) return false;
                 if (k == KSim) return !liveSims.Contains(o);
                 var so = G.SimObjectOf(o);
                 return so == null || !liveSims.Contains(so);
@@ -432,7 +437,9 @@ namespace Crucible.Leaks
                 string key = (cur == null ? "root " + cur_root : Owner(cur, field)) + " -> " + Short(v.GetType());
                 if (!holds.TryGetValue(key, out var g)) holds[key] = g = new HoldGroup { Holder = cur, Field = cur == null ? cur_root : field };
                 g.Edges++; g.Old.Add(v);
+                // a delegate pointing at the old object, or at a closure that does (a lambda capturing it)
                 if (cur is Delegate d && ReferenceEquals(d.Target, v)) NoteUnsub(d, field, v);
+                else if (cur != null && IsClosure(cur.GetType()) && parent.TryGetValue(cur, out var up) && up.From is Delegate dc && ReferenceEquals(dc.Target, cur)) NoteUnsub(dc, field, v);
                 if (oldSet.Add(v)) { oldHit.Add(v); if (cur != null) parent[v] = new Link(cur, field); }
             }
 
@@ -469,6 +476,8 @@ namespace Crucible.Leaks
                 }
                 return Short(o.GetType()) + "." + field + via;
             }
+
+            static bool IsClosure(Type t) => t.Name.IndexOf('<') >= 0 && (t.Name.IndexOf("DisplayClass", StringComparison.Ordinal) >= 0 || t.Name == "<>c");
 
             static bool Transparent(Type t)
             {

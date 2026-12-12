@@ -49,6 +49,7 @@ namespace Crucible.Leaks
             Recorders.Register(RCensus, "leaks.census_after_load", false, "heap census leaks.census_after_load_s after each load (heap-<label>.csv)", "pauses the game ~1-5 min per load");
             G.Bind();
             if (Recorders.On(RBus)) Bus.Start();
+            if (Strays.Ok) Strays.Start();
             Events.SceneLoadStarted += OnLoadStarted;
             Events.SceneLoadFinished += OnLoadFinished;
             Ui.Tab("Leaks", 30, Draw);

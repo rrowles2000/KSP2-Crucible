@@ -91,7 +91,7 @@ namespace Crucible.Leaks
             int h = RuntimeHelpers.GetHashCode(o);
             seen.Add(h);
             var t = o.GetType();
-            if (!born.TryGetValue(h, out var b) || b.type != t) born[h] = b = new Birth { load = Events.LoadNumber, type = t };
+            if (!born.TryGetValue(h, out var b) || b.type != t) born[h] = b = new Birth { load = Events.BirthLoad, type = t };
             return b.load;
         }
 

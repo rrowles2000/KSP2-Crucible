@@ -68,6 +68,23 @@ times and checks memory between loads.
 
 <!-- screenshot: the top of report.html with verdicts -->
 
+## Releases
+
+Release zips (`Crucible-<version>.zip`, one `Crucible/` folder to unzip into `<KSP2>/mods/`) are attached to the
+[GitHub releases](https://github.com/rrowles2000/KSP2-Crucible/releases). To make one yourself: `./package.sh`
+([docs/building.md](docs/building.md)).
+
+## Tested
+
+Measured on one game build and one PC, on the kztest launch pad save, 12 Dec 2026 (nothing else is claimed):
+
+- Scenes flight: 30 of 30 steps passed. Loads flight: 12 of 12 steps passed, with two heap censuses (`heap a`, `heap b`).
+- Profiler: a 30 s profile of an idle flight took 3000 samples (one every 10 ms) and wrote `scripts-idle.csv`.
+- Crucible's per-second recorder against PerfLog's CSV for the same game run (the loads flight, 235 against 237 rows): frame time
+  p50 17.946 against 17.943 ms, p95 24.381 against 24.402 ms, fps 54.4 against 54.3, all within 1 % (the slowest frame, 28.187
+  against 28.014 ms, is the largest difference).
+- Idle cost: not measured here. There is no fair Crucible-only against PerfLog-only pair yet, so no figure is given.
+
 ## Documentation
 
 All pages are listed in [docs/README.md](docs/README.md). The main ones:

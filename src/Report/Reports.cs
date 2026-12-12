@@ -336,6 +336,8 @@ namespace Crucible.Report
                 var t = new Tbl("Method", "Mod", ">Self ms/frame", ">Total ms/frame", ">Self ms (whole run)", ">Calls (est.)");
                 foreach (var r in kv.Value.Take(20)) t.Row(Code(Trunc(r.Method, 140)), "<b>" + Esc(r.Mod) + "</b>", F(r.SelfPF, "0.###"), F(r.TotalPF, "0.###"), N0(r.Self), N0(r.Calls));
                 b.Append(t.ToString());
+                if (kv.Value.Take(20).Any(r => (r.Method ?? "").Contains(" [patched by ")))
+                    b.Append("<p class=\"mut\">\"patched by\" = a game method that one or more mods have changed with Harmony. The time is the whole method as it runs now (the original, the patch and what they call); the stacks cannot split out the patch's own share. Rows named \"engine\" are Unity / runtime internals.</p>");
                 var bymod = kv.Value.Where(r => !double.IsNaN(r.SelfPF)).GroupBy(r => r.Mod == "" ? "?" : r.Mod).Select(g => new { g.Key, S = g.Sum(x => x.SelfPF) }).OrderByDescending(x => x.S).Take(8).ToList();
                 b.Append("<p class=\"mut\">Self time per mod: " + string.Join(", ", bymod.Select(x => Esc(x.Key) + " " + F(x.S, "0.##") + " ms")) + ".</p>");
             }

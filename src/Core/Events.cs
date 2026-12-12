@@ -21,6 +21,10 @@ namespace Crucible.Core
         public static int LoadNumber { get; private set; }
         public static string GameState { get; private set; } = "";
         public static bool Loading { get; private set; }
+        // The number a thing created NOW belongs to: while a load runs it is born into the next one (Kaizen counts loads from the
+        // unload; LoadNumber only rises when the load has finished). Inside the load_start handlers it is still the old load.
+        public static int BirthLoad => LoadNumber + (Loading && !startingLoad ? 1 : 0);
+        static bool startingLoad;
 
         // Seconds since the game started (same clock as Time.realtimeSinceStartup); safe from any thread.
         public static double TReal => Clock.Now - clock0 + real0;
@@ -138,7 +142,8 @@ namespace Crucible.Core
                     string from = lastScene;
                     inLoad = true; loadStart = from == "boot" ? 0 : now;     // the start-up load counts from game start
                     Note("load_start", from);
-                    Raise("load_start", SceneLoadStarted, h => h(from));
+                    startingLoad = true;
+                    try { Raise("load_start", SceneLoadStarted, h => h(from)); } finally { startingLoad = false; }
                 }
             }
             else if (inLoad)

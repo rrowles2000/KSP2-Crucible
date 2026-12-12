@@ -78,7 +78,7 @@ namespace Crucible.Leaks
         static void Adopt(Type t, Delegate cb, string site)
         {
             var k = new Key(t, cb);
-            int load = Events.LoadNumber;
+            int load = Events.BirthLoad;
             if (recs.TryGetValue(k, out var old))
             {
                 // subscribed again (it let go and came back, e.g. a long-lived object re-subscribing at each load): born now,

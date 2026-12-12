@@ -333,8 +333,10 @@ namespace Crucible.Recorder
                 foreach (var row in list)
                 {
                     if (written >= 600) break;
+                    string name = row.name;
                     string mod = row.native ? "engine" : row.type != null ? Mods.Of(row.type) : "?";
-                    csv.Row(row.name, mod, Math.Round(row.self * msPer, 2), Math.Round(row.total * msPer, 2), row.calls,
+                    if (mod == "?") Attribute(ref name, ref mod);
+                    csv.Row(name, mod, Math.Round(row.self * msPer, 2), Math.Round(row.total * msPer, 2), row.calls,
                             Math.Round(row.self * msPer / fr, 4), Math.Round(row.total * msPer / fr, 4));
                     written++;
                 }
@@ -342,7 +344,56 @@ namespace Crucible.Recorder
                 Ui.Toast("Profile " + r.label + " done: scripts-" + r.label + ".csv", 6);
                 Events.Mark("profile " + r.label);
             }
-            finally { running = false; Status = "idle"; r.rows.Clear(); typeCache.Clear(); }
+            finally { running = false; Status = "idle"; r.rows.Clear(); typeCache.Clear(); attributed.Clear(); }
+        }
+
+        // Rows the stack walker cannot map to a type. Harmony-patched game methods show as
+        // "(wrapper dynamic-method) MonoMod.Utils.DynamicMethodDefinition:Ns.Type.Method_Patch3": name them
+        // "Ns.Type.Method [patched by Mod, ...]" (owners of the patches on that method; the patch's own cost cannot be told
+        // from the stacks, so this is attribution only; the row's mod stays the game's). Runtime / wrapper rows -> engine.
+        // Once per distinct name (cached), after sampling, main thread.
+        static readonly Dictionary<string, string[]> attributed = new Dictionary<string, string[]>();
+
+        static void Attribute(ref string name, ref string mod)
+        {
+            if (!attributed.TryGetValue(name, out var res)) attributed[name] = res = ResolvePatched(name);
+            if (res != null) { name = res[0]; mod = res[1]; }
+            else if (name.StartsWith("(wrapper ") || name.StartsWith("(unknown")) mod = "engine";
+        }
+
+        static string[] ResolvePatched(string name)
+        {
+            const string tag = "DynamicMethodDefinition:";
+            int i = name.IndexOf(tag);
+            if (i < 0) return null;
+            try
+            {
+                string full = name.Substring(i + tag.Length);
+                int pi = full.LastIndexOf("_Patch");
+                if (pi < 0) return null;
+                full = full.Substring(0, pi);
+                int dot = full.LastIndexOf('.');
+                if (dot < 0) return null;
+                var t = FindType(full.Substring(0, dot) + ":" + full.Substring(dot + 1));
+                if (t == null) return null;
+                string mn = full.Substring(dot + 1);
+                var owners = new List<string>();
+                foreach (var m in t.GetMethods(BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly))
+                {
+                    if (m.Name != mn) continue;
+                    var info = HarmonyLib.Harmony.GetPatchInfo(m);
+                    if (info == null) continue;
+                    foreach (var list in new[] { info.Prefixes, info.Postfixes, info.Transpilers, info.Finalizers })
+                        foreach (var p in list)
+                        {
+                            string o = p.PatchMethod != null ? Mods.Of(p.PatchMethod) : p.owner;
+                            if (!owners.Contains(o)) owners.Add(o);
+                        }
+                }
+                if (owners.Count == 0) return null;
+                return new[] { full + " [patched by " + string.Join(", ", owners.ToArray()) + "]", Mods.Of(t) };
+            }
+            catch (Exception) { return null; }
         }
 
         // ---- stack walk (see PerfLog.Sampler)

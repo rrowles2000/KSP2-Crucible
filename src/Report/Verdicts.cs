@@ -129,6 +129,21 @@ namespace Crucible.Report
                     add(cost(top) >= 2 ? 1 : 2, "prof|" + kv.Key + "|" + top.Mod, top.Mod, $"{top.Mod}: {top.Method} costs {F(cost(top), "0.##")} ms per frame (profile '{kv.Key}').", "profiler");
             }
 
+            // profiler: patched game methods among the 10 costliest by total time (the cost includes the patch and what it calls)
+            foreach (var kv in d.Scripts)
+            {
+                int rank = 0;
+                foreach (var x in kv.Value.Where(x => !double.IsNaN(x.TotalPF)).OrderByDescending(x => x.TotalPF).Take(10))
+                {
+                    rank++;
+                    int pb = (x.Method ?? "").IndexOf(" [patched by ");
+                    if (pb < 0 || x.TotalPF < 0.05) continue;
+                    string mods = x.Method.Substring(pb + 13).TrimEnd(']');
+                    string m = x.Method.Substring(0, pb); int d2 = m.LastIndexOf('.'); if (d2 > 0) { int d1 = m.LastIndexOf('.', d2 - 1); m = m.Substring(d1 + 1); }
+                    add(2, "prof|patched|" + kv.Key + "|" + m, "", $"{m} is patched by {mods} and costs {F(x.TotalPF, "0.##")} ms/frame in total, counting the patch and everything it calls (profile '{kv.Key}', rank {rank}).", "profiler");
+                }
+            }
+
             // flights
             foreach (var f in d.Flights)
             {

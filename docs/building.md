@@ -28,6 +28,17 @@ Install copies `Crucible.dll`, `swinfo.json`, `lib/` and `flights/` to `<KSP2>/m
 
 Check one part alone: `PARTS=Recorder NOINSTALL=1 OUT=obj/recorder.dll ./build.sh`.
 
+## Packaging a release (package.sh)
+
+```
+./package.sh
+```
+
+Builds with `NOINSTALL=1`, then writes `dist/Crucible-<version>.zip` (version from `swinfo.json`; `dist/` is not tracked). The zip
+holds one folder, `Crucible/`, with `Crucible.dll`, `swinfo.json`, `lib/Mono.Cecil.dll`, `flights/*`, `LICENSE`, `README.md` and a
+short `INSTALL.txt`. To release: raise `version` in `swinfo.json` (and `CHANGELOG.md`), run `./package.sh`, attach the zip to a
+GitHub release. Needs `zip` or `python3`. A clean clone must build and package: everything the zip needs is tracked in git.
+
 ## Windows (build.ps1)
 
 In PowerShell, in the Crucible folder:

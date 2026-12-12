@@ -278,6 +278,8 @@ namespace Crucible.Flights
                     return true;
                 case "heap": return Heap(now, t);
                 case "prof": return Prof(now, t);
+                case "ui":      // ui TAB | ui off: show the Crucible window on a tab (for screenshots), or hide it
+                    Crucible.Core.Ui.Show(a.Length > 1 && a[1] != "off" ? lines[at].Substring(3).Trim() : null); return true;
                 case "shot":
                     {
                         string f = Path.Combine(Session.Dir, "shot-" + Arg(1) + ".png"); ScreenCapture.CaptureScreenshot(f); Note("info", f); return true;

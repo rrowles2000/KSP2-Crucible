@@ -26,6 +26,15 @@ namespace Crucible.Core
 
         public static bool Visible => visible;
 
+        // Show the window on a tab (by title, case ignored), or hide it (tab null). For flights / screenshots.
+        public static void Show(string tab)
+        {
+            if (tab == null) { visible = false; return; }
+            int i = tabs.FindIndex(t => string.Equals(t.Title, tab, StringComparison.OrdinalIgnoreCase));
+            if (i >= 0) current = i;
+            visible = true;
+        }
+
         public static void Tab(string title, int order, Action draw)
         {
             tabs.RemoveAll(t => t.Title == title);

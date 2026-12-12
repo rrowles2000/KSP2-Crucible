@@ -76,7 +76,7 @@ svg.chart{width:100%;height:auto;margin:4px 0 10px;background:var(--card);border
             public override string ToString() { return b.Append("</tbody></table>").ToString(); }
         }
 
-        public static string Code(string s) { return "<code>" + Esc(s) + "</code>"; }
+        public static string CodeEl(string s) { return "<code>" + Esc(s) + "</code>"; }
         public static string Missing(string what) { return "<p class=\"miss\">" + Esc(what) + "</p>"; }
     }
 }

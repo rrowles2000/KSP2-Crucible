@@ -26,7 +26,7 @@ namespace Crucible.Flights
             foreach (var t in all)
             {
                 if (t == null || !t.isActiveAndEnabled) continue;
-                int id = t.GetInstanceID(); string s = t.text ?? "";
+                int id = t.GetEntityId().ToInt(); string s = t.text ?? "";
                 if (shown.TryGetValue(id, out var old) && old == s) continue;
                 shown[id] = s;
                 if (!haveAt) { haveAt = true; var v = G.Vessel; if (v != null) { try { alt = v.AltitudeFromSeaLevel; spd = v.SrfSpeedMagnitude; } catch { } } }

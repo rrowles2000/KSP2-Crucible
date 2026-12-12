@@ -33,7 +33,7 @@ namespace Crucible.Report
             var b = new StringBuilder();
 
             b.Append("<h1>Crucible report</h1>");
-            b.Append("<p class=\"sub\">Session " + Code(d.Id) + (c != null ? " compared with " + Code(c.Id) : "") + "</p>");
+            b.Append("<p class=\"sub\">Session " + CodeEl(d.Id) + (c != null ? " compared with " + CodeEl(c.Id) : "") + "</p>");
             var navs = new List<string[]> { new[] { "verdicts", "Verdicts" } };
             if (c != null) navs.Add(new[] { "compare", "Compare" });
             navs.Add(new[] { "frames", "Frames" }); navs.Add(new[] { "loads", "Loads" }); navs.Add(new[] { "exceptions", "Exceptions" });
@@ -234,8 +234,8 @@ namespace Crucible.Report
             b.Append("<p>" + N0(d.ExcTotal) + " exception" + (d.ExcTotal == 1 ? "" : "s") + " in " + d.Excs.Select(e => e.Mod).Distinct().Count() + " mod(s). 'game' = the stock game, 'Redux' = the mod loader itself.</p>");
             var t = new Tbl("Mod", "Exception type", ">Count", ">First at load", "First stack line / message");
             foreach (var e in d.Excs)
-                t.Row("<b>" + Esc(e.Mod) + "</b>", Code(e.Type), N0(e.Count), e.FirstLoad == int.MaxValue ? "-" : e.FirstLoad.ToString(),
-                    Code(Trunc(string.IsNullOrEmpty(e.Frame) ? "" : e.Frame, 160)) + (string.IsNullOrEmpty(e.Message) ? "" : "<br><span class=\"mut\">" + Esc(Trunc(e.Message, 200)) + "</span>"));
+                t.Row("<b>" + Esc(e.Mod) + "</b>", CodeEl(e.Type), N0(e.Count), e.FirstLoad == int.MaxValue ? "-" : e.FirstLoad.ToString(),
+                    CodeEl(Trunc(string.IsNullOrEmpty(e.Frame) ? "" : e.Frame, 160)) + (string.IsNullOrEmpty(e.Message) ? "" : "<br><span class=\"mut\">" + Esc(Trunc(e.Message, 200)) + "</span>"));
             b.Append(t.ToString());
         }
 
@@ -255,7 +255,7 @@ namespace Crucible.Report
                 {
                     var t = new Tbl("Mod", "Mechanism", "Verdict", ">Count", ">First at load", "Handlers");
                     foreach (var s in bad)
-                        t.Row("<b>" + Esc(s.Mod) + "</b>", Esc(s.Mechanism), "<span class=\"bad\">" + Esc(s.Verdict) + "</span>", N0(s.Count), s.FirstLoad == int.MaxValue ? "-" : s.FirstLoad.ToString(), Code(string.Join(", ", s.Handlers)));
+                        t.Row("<b>" + Esc(s.Mod) + "</b>", Esc(s.Mechanism), "<span class=\"bad\">" + Esc(s.Verdict) + "</span>", N0(s.Count), s.FirstLoad == int.MaxValue ? "-" : s.FirstLoad.ToString(), CodeEl(string.Join(", ", s.Handlers)));
                     b.Append(t.ToString() + "<p class=\"mut\">OUTLIVED = still subscribed after its scene ended. DOUBLE = subscribed twice. STRAY = update or input entry whose owner is gone. " + N0(okc) + " other rows were fine.</p>");
                 }
             }
@@ -288,7 +288,7 @@ namespace Crucible.Report
             if (roots.Count > 0)
             {
                 var t = new Tbl("Root (what holds the memory)", ">MB now", ">Growth MB", ">Objects now");
-                foreach (var r in roots) t.Row(Code(Trunc(r.Item1, 140)), F(by(r.Item3) / 1048576.0, "#,##0.0"), F((by(r.Item3) - by(r.Item2)) / 1048576.0, "+#,##0.0;-#,##0.0;0"), N0(ob(r.Item3)));
+                foreach (var r in roots) t.Row(CodeEl(Trunc(r.Item1, 140)), F(by(r.Item3) / 1048576.0, "#,##0.0"), F((by(r.Item3) - by(r.Item2)) / 1048576.0, "+#,##0.0;-#,##0.0;0"), N0(ob(r.Item3)));
                 b.Append("<h3>Biggest roots</h3>" + t);
             }
             var old = h.B.Values.Where(x => x.Kind == "old").OrderByDescending(x => x.Bytes).Take(10).ToList();
@@ -298,7 +298,7 @@ namespace Crucible.Report
                 if (old.Count > 0)
                 {
                     var t = new Tbl("Type", ">MB", ">Objects");
-                    foreach (var x in old) t.Row(Code(Trunc(x.Name, 140)), F(x.Bytes / 1048576.0, "#,##0.0"), N0(x.Objects));
+                    foreach (var x in old) t.Row(CodeEl(Trunc(x.Name, 140)), F(x.Bytes / 1048576.0, "#,##0.0"), N0(x.Objects));
                     b.Append(t.ToString());
                 }
             }
@@ -306,21 +306,21 @@ namespace Crucible.Report
             if (hold.Count > 0)
             {
                 var t = new Tbl("Live object.field that keeps old objects alive", ">Old objects held", ">References");
-                foreach (var x in hold) t.Row(Code(Trunc(x.Name, 200)), N0(x.Bytes), N0(x.Objects));
+                foreach (var x in hold) t.Row(CodeEl(Trunc(x.Name, 200)), N0(x.Bytes), N0(x.Objects));
                 b.Append("<h3>Who holds the old craft</h3>" + t);
             }
             var ev = rows("event").Where(r => r.Item3 != null && r.Item3.Bytes > 0 || (r.Item3 != null && ob(r.Item3) > ob(r.Item2))).OrderByDescending(r => by(r.Item3)).ThenByDescending(r => ob(r.Item3) - ob(r.Item2)).Take(15).ToList();
             if (ev.Count > 0)
             {
                 var t = new Tbl("Event never unsubscribed (field)", ">Subscribers now", ">Of them destroyed", ">Growth");
-                foreach (var r in ev) t.Row(Code(Trunc(r.Item1, 160)), N0(ob(r.Item3)), N0(by(r.Item3)), (ob(r.Item3) - ob(r.Item2) >= 0 ? "+" : "") + N0(ob(r.Item3) - ob(r.Item2)));
+                foreach (var r in ev) t.Row(CodeEl(Trunc(r.Item1, 160)), N0(ob(r.Item3)), N0(by(r.Item3)), (ob(r.Item3) - ob(r.Item2) >= 0 ? "+" : "") + N0(ob(r.Item3) - ob(r.Item2)));
                 b.Append("<h3>Events with subscribers that are gone</h3>" + t);
             }
             var dead = rows("dead").OrderByDescending(r => ob(r.Item3)).Take(10).ToList();
             if (dead.Count > 0)
             {
                 var t = new Tbl("Destroyed Unity object type still referenced", ">Now", ">Growth");
-                foreach (var r in dead) t.Row(Code(Trunc(r.Item1, 140)), N0(ob(r.Item3)), (ob(r.Item3) - ob(r.Item2) >= 0 ? "+" : "") + N0(ob(r.Item3) - ob(r.Item2)));
+                foreach (var r in dead) t.Row(CodeEl(Trunc(r.Item1, 140)), N0(ob(r.Item3)), (ob(r.Item3) - ob(r.Item2) >= 0 ? "+" : "") + N0(ob(r.Item3) - ob(r.Item2)));
                 b.Append("<h3>Destroyed objects still referenced</h3>" + t);
             }
         }
@@ -334,7 +334,7 @@ namespace Crucible.Report
             {
                 b.Append("<h3>Profile '" + Esc(kv.Key) + "': top methods by self time</h3>");
                 var t = new Tbl("Method", "Mod", ">Self ms/frame", ">Total ms/frame", ">Self ms (whole run)", ">Calls (est.)");
-                foreach (var r in kv.Value.Take(20)) t.Row(Code(Trunc(r.Method, 140)), "<b>" + Esc(r.Mod) + "</b>", F(r.SelfPF, "0.###"), F(r.TotalPF, "0.###"), N0(r.Self), N0(r.Calls));
+                foreach (var r in kv.Value.Take(20)) t.Row(CodeEl(Trunc(r.Method, 140)), "<b>" + Esc(r.Mod) + "</b>", F(r.SelfPF, "0.###"), F(r.TotalPF, "0.###"), N0(r.Self), N0(r.Calls));
                 b.Append(t.ToString());
                 if (kv.Value.Take(20).Any(r => (r.Method ?? "").Contains(" [patched by ")))
                     b.Append("<p class=\"mut\">\"patched by\" = a game method that one or more mods have changed with Harmony. The time is the whole method as it runs now (the original, the patch and what they call); the stacks cannot split out the patch's own share. Rows named \"engine\" are Unity / runtime internals.</p>");
@@ -370,7 +370,7 @@ namespace Crucible.Report
             if (d.Bindings.Count == 0) { b.Append("<p class=\"good\">All " + d.BindTotal + " game hooks were found. Crucible fits this game build.</p>"); return; }
             b.Append("<p>" + d.Bindings.Count + " of " + d.BindTotal + " hooks are not OK. MOVED = found under another name (still works); MISSING = the matching recorder is off.</p>");
             var t = new Tbl("Part", "Kind", "Name", "Status", "Found as");
-            foreach (var x in d.Bindings) t.RowCls(x.Status.Equals("MISSING", StringComparison.OrdinalIgnoreCase) ? "bad" : null, Esc(x.Part), Esc(x.Kind), Code(x.Name), Esc(x.Status), Code(x.FoundAs));
+            foreach (var x in d.Bindings) t.RowCls(x.Status.Equals("MISSING", StringComparison.OrdinalIgnoreCase) ? "bad" : null, Esc(x.Part), Esc(x.Kind), CodeEl(x.Name), Esc(x.Status), CodeEl(x.FoundAs));
             b.Append(t.ToString());
         }
 
@@ -396,7 +396,7 @@ namespace Crucible.Report
                 {
                     any = true;
                     var t = new Tbl("Exception type", ">Count", "First stack line");
-                    foreach (var e in own) t.Row(Code(e.Type), N0(e.Count), Code(Trunc(e.Frame, 160)));
+                    foreach (var e in own) t.Row(CodeEl(e.Type), N0(e.Count), CodeEl(Trunc(e.Frame, 160)));
                     b.Append(t.ToString());
                 }
             }

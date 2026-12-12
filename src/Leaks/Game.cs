@@ -258,7 +258,7 @@ namespace Crucible.Leaks
                     {
                         // still being built (a subscribe in a constructor): no GameObject yet
                         int iid = 0;
-                        try { iid = tc.GetInstanceID(); } catch (Exception) { }
+                        try { iid = tc.GetEntityId().ToInt(); } catch (Exception) { }
                         if (iid != 0) return Obj(tc, "object under construction (own)");
                         return new Owner { kind = KLoad, id = load.ToString(), how = "object under construction" };
                     }
@@ -282,7 +282,7 @@ namespace Crucible.Leaks
         static Owner Obj(Object uo, string how)
         {
             int iid = 0;
-            try { iid = uo.GetInstanceID(); } catch (Exception) { }
+            try { iid = uo.GetEntityId().ToInt(); } catch (Exception) { }
             return new Owner { kind = KObject, id = iid.ToString(), how = how };
         }
 

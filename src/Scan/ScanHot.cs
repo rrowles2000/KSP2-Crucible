@@ -5,6 +5,7 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using Mono.Cecil;
 using Mono.Cecil.Cil;
+using CilCode = Mono.Cecil.Cil.Code;
 
 namespace Crucible.Scan
 {
@@ -58,7 +59,7 @@ namespace Crucible.Scan
                 foreach (var x in ins)
                 {
                     var tgt = x.Operand as Instruction;
-                    if (tgt == null || tgt.Offset > x.Offset || x.OpCode.FlowControl == FlowControl.Call || x.OpCode.Code == Code.Leave || x.OpCode.Code == Code.Leave_S) continue;
+                    if (tgt == null || tgt.Offset > x.Offset || x.OpCode.FlowControl == FlowControl.Call || x.OpCode.Code == CilCode.Leave || x.OpCode.Code == CilCode.Leave_S) continue;
                     if (x.OpCode.FlowControl == FlowControl.Cond_Branch && x.Previous != null && SmallConst(x.Previous)) continue;
                     int end; if (!loops.TryGetValue(tgt.Offset, out end) || x.Offset > end) loops[tgt.Offset] = x.Offset;
                 }
@@ -76,9 +77,9 @@ namespace Crucible.Scan
                 {
                     if (skip.Any(s => x.Offset >= s[0] && x.Offset < s[1])) continue;
                     int d = depth(x.Offset);
-                    if (x.OpCode.Code == Code.Newarr) { Note(info.Alloc, d, "new array"); continue; }
+                    if (x.OpCode.Code == CilCode.Newarr) { Note(info.Alloc, d, "new array"); continue; }
                     var r = x.Operand as MethodReference; if (r == null) continue;
-                    if (x.OpCode.Code == Code.Ldftn)
+                    if (x.OpCode.Code == CilCode.Ldftn)
                     {   // a lambda handed to LINQ / List.Find etc. runs once per element; other delegates are not followed
                         var n = x.Next;
                         for (int k = 0; k < 4 && n != null; k++, n = n.Next)
@@ -90,7 +91,7 @@ namespace Crucible.Scan
                         continue;
                     }
                     string tn = TN(r.DeclaringType); string at = Regex.Replace(tn, @"^.*\.|`\d+$", "") + "." + r.Name;
-                    if (x.OpCode.Code == Code.Newobj)
+                    if (x.OpCode.Code == CilCode.Newobj)
                     {
                         if (Regex.IsMatch(r.DeclaringType.Name, @"^<.*>d__") && m.ReturnType.Name.StartsWith("IEnumerable"))
                         { var t = Try(() => r.DeclaringType.Resolve()); if (t != null) call(t.Methods.FirstOrDefault(q => q.Name == "MoveNext"), d); }
@@ -110,7 +111,7 @@ namespace Crucible.Scan
                     var def = Try(() => r.Resolve()); if (def == null) continue;
                     if (!def.IsAbstract) call(def, d);
                     List<MethodDefinition> il;
-                    if (x.OpCode.Code == Code.Callvirt && def.IsVirtual && Impls.TryGetValue(tn + "::" + Sig(r), out il) && il.Count <= MaxImpl) foreach (var c in il) call(c, d);
+                    if (x.OpCode.Code == CilCode.Callvirt && def.IsVirtual && Impls.TryGetValue(tn + "::" + Sig(r), out il) && il.Count <= MaxImpl) foreach (var c in il) call(c, d);
                 }
                 info.Calls.AddRange(seen.Values);
                 return info;

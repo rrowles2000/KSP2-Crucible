@@ -57,3 +57,18 @@ namespace Crucible.Core
         public static double Now => System.Diagnostics.Stopwatch.GetTimestamp() * tick;
     }
 }
+
+// Unity 6000.6: Object.GetInstanceID() is gone; EntityId stands in. Implicit EntityId -> int (round-trips through Resources.EntityIdIsValid).
+internal static class EntityIdExt
+{
+        static System.Reflection.MethodInfo conv;
+    // The int cast is [Obsolete(error)]: call op_Implicit by reflection; falls back to GetHashCode.
+    internal static int ToInt(this UnityEngine.EntityId e)
+    {
+        if (conv == null)
+            foreach (var m in typeof(UnityEngine.EntityId).GetMethods(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static))
+                if (m.Name == "op_Implicit" && m.ReturnType == typeof(int)) { conv = m; break; }
+        if (conv != null) return (int)conv.Invoke(null, new object[] { e });
+        return e.GetHashCode();
+    }
+}

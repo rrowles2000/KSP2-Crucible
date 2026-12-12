@@ -6,6 +6,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using Mono.Cecil;
 using Mono.Cecil.Cil;
+using CilCode = Mono.Cecil.Cil.Code;
 
 namespace Crucible.Scan
 {
@@ -126,7 +127,7 @@ namespace Crucible.Scan
             for (int i = 0; i < ins.Count; i++)
             {
                 var x = ins[i];
-                if (x.OpCode.Code != Code.Call && x.OpCode.Code != Code.Callvirt) continue;
+                if (x.OpCode.Code != CilCode.Call && x.OpCode.Code != CilCode.Callvirt) continue;
                 var r = x.Operand as MethodReference; if (r == null) continue;
                 string dfull = Elem(r.DeclaringType);
                 if (dfull == "System.Delegate" && (r.Name == "Combine" || r.Name == "Remove"))
@@ -134,13 +135,13 @@ namespace Crucible.Scan
                     for (int k = i + 1; k < Math.Min(ins.Count, i + 4); k++)
                     {
                         var f = ins[k].Operand as FieldReference;
-                        if (f != null && (ins[k].OpCode.Code == Code.Stfld || ins[k].OpCode.Code == Code.Stsfld))
+                        if (f != null && (ins[k].OpCode.Code == CilCode.Stfld || ins[k].OpCode.Code == CilCode.Stsfld))
                         {
                             string hn; int hs; string hk = HandlerKind(ins, i, out hn, out hs);
                             sites.Add(new SubSite
                             {
                                 Owner = owner, Namespace = ns, Method = method, Kind = "field", Op = r.Name == "Combine" ? "+" : "-",
-                                Source = Short(Elem(f.DeclaringType)) + "." + f.Name, Receiver = "", StaticSource = ins[k].OpCode.Code == Code.Stsfld,
+                                Source = Short(Elem(f.DeclaringType)) + "." + f.Name, Receiver = "", StaticSource = ins[k].OpCode.Code == CilCode.Stsfld,
                                 HandlerKind = hk, Handler = hn, Full = Elem(f.DeclaringType) + "::" + f.Name
                             });
                             break;
@@ -192,19 +193,19 @@ namespace Crucible.Scan
             for (int j = i - 1; j > Math.Max(-1, i - 30); j--)
             {
                 var l = ins[j];
-                if (l.OpCode.Code == Code.Ldftn || l.OpCode.Code == Code.Ldvirtftn)
+                if (l.OpCode.Code == CilCode.Ldftn || l.OpCode.Code == CilCode.Ldvirtftn)
                 {
                     var mr = l.Operand as MethodReference; name = mr != null ? mr.Name : "?"; start = j;
-                    var prev = l.OpCode.Code == Code.Ldvirtftn ? (j > 1 ? ins[j - 2] : null) : (j > 0 ? ins[j - 1] : null);
+                    var prev = l.OpCode.Code == CilCode.Ldvirtftn ? (j > 1 ? ins[j - 2] : null) : (j > 0 ? ins[j - 1] : null);
                     if (prev == null) return "closure";
-                    if (prev.OpCode.Code == Code.Ldnull) return "static";
+                    if (prev.OpCode.Code == CilCode.Ldnull) return "static";
                     var pf = prev.Operand as FieldReference;
                     if (pf != null && pf.Name == "<>9") return "static";
-                    if (prev.OpCode.Code == Code.Ldarg_0) return "this";
+                    if (prev.OpCode.Code == CilCode.Ldarg_0) return "this";
                     return "closure";
                 }
                 var f = l.Operand as FieldReference;
-                if (f != null && l.OpCode.Code == Code.Ldsfld && f.Name.StartsWith("<>9__")) { name = "lambda"; start = j; return "static"; }
+                if (f != null && l.OpCode.Code == CilCode.Ldsfld && f.Name.StartsWith("<>9__")) { name = "lambda"; start = j; return "static"; }
             }
             name = "?"; start = i; return "passed";
         }
@@ -215,11 +216,11 @@ namespace Crucible.Scan
             for (int j = start - 1; j > Math.Max(-1, start - 8); j--)
             {
                 var l = ins[j];
-                if (l.OpCode.Code == Code.Ldftn || l.OpCode.Code == Code.Ldvirtftn) continue;
+                if (l.OpCode.Code == CilCode.Ldftn || l.OpCode.Code == CilCode.Ldvirtftn) continue;
                 var f = l.Operand as FieldReference;
-                if (f != null && (l.OpCode.Code == Code.Ldfld || l.OpCode.Code == Code.Ldsfld)) return f.Name.Replace("'", "");
+                if (f != null && (l.OpCode.Code == CilCode.Ldfld || l.OpCode.Code == CilCode.Ldsfld)) return f.Name.Replace("'", "");
                 var mr = l.Operand as MethodReference;
-                if (mr != null && (l.OpCode.Code == Code.Call || l.OpCode.Code == Code.Callvirt) && mr.Name.StartsWith("get_")) return mr.Name.Substring(4);
+                if (mr != null && (l.OpCode.Code == CilCode.Call || l.OpCode.Code == CilCode.Callvirt) && mr.Name.StartsWith("get_")) return mr.Name.Substring(4);
             }
             return "";
         }

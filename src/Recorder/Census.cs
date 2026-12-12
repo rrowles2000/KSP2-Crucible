@@ -8,7 +8,7 @@ using UnityEngine;
 
 namespace Crucible.Recorder
 {
-    // Census of live per-frame script work (ported from PerfLog.Census). No patching. While the game is in the chosen state
+    // Census of live per-frame script work. No patching. While the game is in the chosen state
     // (recorder.census.state, default FlightView) it lists, every recorder.census.interval_s (first scan 20 s after entering the
     // state), every active enabled MonoBehaviour type with the Unity per-frame messages it has (Update, LateUpdate, FixedUpdate,
     // OnGUI - Unity calls each for every enabled instance, even when the body returns at once). The scan itself is a hitch

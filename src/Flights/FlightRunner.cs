@@ -13,7 +13,7 @@ using UnityEngine;
 namespace Crucible.Flights
 {
     // Runs one flight file: one command at a time, in order ('#' = comment). Commands are listed in docs/flights.md.
-    // Ported from KzTest's Runner. Differences: no fido / static / drain / explode; the heap census and the profiler are
+    // The heap census and the profiler are
     // other parts of Crucible, called by reflection (skipped with a note when that part is not installed); results go to the
     // session folder (flight-<name>.txt, flight.csv, events.csv); saving is blocked only while this runs.
     internal sealed class FlightRunner

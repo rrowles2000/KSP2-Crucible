@@ -187,8 +187,8 @@ namespace Crucible.Leaks
         }
 
         // A sim object's id for the owner model: GlobalId + identity hash. GlobalId alone is NOT enough: reloading the same save
-        // makes new sim objects with the same GlobalIds, so an owner by GlobalId never died at a reload (12 Dec fix: Kaizen's
-        // registry kills owners at UnloadAll; ours compares this key with the live sim objects).
+        // makes new sim objects with the same GlobalIds, so an owner by GlobalId never died at a reload (owners are
+        // decided by comparing this key with the live sim objects).
         internal static string IdOf(object simObject)
         {
             var g = Get(soGlobalId, simObject);
@@ -224,7 +224,7 @@ namespace Crucible.Leaks
             return so;
         }
 
-        // ---------------- the owner model (Kaizen Bus.SubOwnerOf / OwnerOf, without a registry: ids only)
+        // ---------------- the owner model (without a registry: ids only)
 
         internal const int KSession = 0, KLoad = 1, KCraft = 2, KPart = 3, KObject = 4;
         internal static readonly string[] Kinds = { "session", "load", "craft", "part", "object" };
@@ -233,7 +233,7 @@ namespace Crucible.Leaks
         {
             internal int kind;          // index into Kinds
             internal string id;         // craft / part: sim object GlobalId; object: Unity instance id; load: load number; session: ""
-            internal string how;        // how it was decided (Kaizen's "how")
+            internal string how;        // how it was decided 
         }
 
         // Whose is a handler: from its target. Unity objects (and part / craft views) own themselves and die when Unity
@@ -344,7 +344,7 @@ namespace Crucible.Leaks
             }
         }
 
-        // Is the target of a handler dead (Kaizen Bus.Dead): a destroyed Unity object, or a sim component whose object is gone.
+        // Is the target of a handler dead : a destroyed Unity object, or a sim component whose object is gone.
         internal static bool Dead(object t, HashSet<string> liveIds)
         {
             if (t == null) return false;

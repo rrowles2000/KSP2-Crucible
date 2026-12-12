@@ -33,9 +33,9 @@ namespace Crucible.Leaks
         public void Reset() { }
     }
 
-    // Heap census (port of tools/kztest/mod/src/HeapCensus.cs): what the Mono heap holds and who holds it.
+    // Heap census (see docs/formats-leaks.md): what the Mono heap holds and who holds it.
     // Walks every object reachable from (1) every static field of game code + mods, (2) every live MonoBehaviour /
-    // ScriptableObject, (3) every GC handle's target; writes heap-<label>.csv in KzTest's format (kzheap reads it) plus
+    // ScriptableObject, (3) every GC handle's target; writes heap-<label>.csv in the format described in docs/formats-leaks.md plus
     // "unsub" rows: a delegate whose target is old (a destroyed Unity object or an old craft) = an event never unsubscribed.
     // Pauses the game (UniverseModel.SetTimePaused, the game's own call; resumed after unless it was paused before) and
     // can take minutes. The walk runs on a worker thread; the job is finished on the main thread (Census.Tick).
@@ -127,7 +127,7 @@ namespace Crucible.Leaks
             if (cb != null) Safe.Run(G.Part, "census.callback", () => cb(job));
         }
 
-        // ---------------------------------------------------------------- the walk (port of KzTest HeapCensus)
+        // ---------------------------------------------------------------- the walk 
 
         sealed class Walker
         {

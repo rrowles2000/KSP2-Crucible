@@ -327,7 +327,7 @@ namespace Crucible.Report
             // flight.csv: pass/fail per expect. Column names are guessed (Flights documents them in docs/formats-flights.md).
             int cF = csv.Col("flight", "name"), cS = csv.Col("command", "expect", "check", "what", "step"), cR = csv.Col("result", "status", "pass", "ok", "verdict"),
                 cD = csv.Col("detail", "message", "note", "actual");
-            if (cR < 0) return;  // not a step table (e.g. KzTest telemetry flight.csv): leave it out rather than guess
+            if (cR < 0) return;  // not a step table (e.g. a telemetry flight.csv): leave it out rather than guess
             var byName = new Dictionary<string, FlightInfo>();
             foreach (var fi in Flights) byName[fi.Name] = fi;
             foreach (var r in csv.Rows)

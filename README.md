@@ -76,14 +76,14 @@ Release zips (`Crucible-<version>.zip`, one `Crucible/` folder to unzip into `<K
 
 ## Tested
 
-Measured on one game build and one PC, on the kztest launch pad save, 12 Dec 2026 (nothing else is claimed):
+Measured on one game build and one PC, on a launch-pad save with 4 craft, 12 Dec 2026 (nothing else is claimed):
 
 - Scenes flight: 30 of 30 steps passed. Loads flight: 12 of 12 steps passed, with two heap censuses (`heap a`, `heap b`).
 - Profiler: a 30 s profile of an idle flight took 3000 samples (one every 10 ms) and wrote `scripts-idle.csv`.
-- Crucible's per-second recorder against PerfLog's CSV for the same game run (the loads flight, 235 against 237 rows): frame time
+- Crucible's per-second recorder against another recorder's CSV for the same game run (the loads flight, 235 against 237 rows): frame time
   p50 17.946 against 17.943 ms, p95 24.381 against 24.402 ms, fps 54.4 against 54.3, all within 1 % (the slowest frame, 28.187
   against 28.014 ms, is the largest difference).
-- Idle cost: not measured here. There is no fair Crucible-only against PerfLog-only pair yet, so no figure is given.
+- Idle cost: not measured here. There is no fair Crucible-only against other-recorder-only pair yet, so no figure is given.
 
 ## Documentation
 
@@ -153,9 +153,14 @@ part follows are in [DESIGN.md](DESIGN.md). When you report a bug, attach the se
 
 ## Licence
 
-MIT. See [LICENSE](LICENSE). Mono.Cecil (MIT) is shipped in `lib/`.
+MIT. See [LICENSE](LICENSE).
+
+## Third-party
+
+- Mono.Cecil (MIT, Copyright Jb Evain / Novell) is shipped in `lib/`; its licence is [lib/Mono.Cecil.LICENSE.txt](lib/Mono.Cecil.LICENSE.txt).
+- Harmony is provided by the game / Redux and is not shipped with Crucible.
 
 ## Credits
 
 Written by rrowles2000. Built on Harmony, Mono.Cecil, Redux and Space Warp. The recorders, leak checks and test flights grew out
-of the author's own tools used while making the Kaizen mod.
+of the author's own debugging tools.

@@ -10,7 +10,7 @@ using UnityEngine;
 
 namespace Crucible.Recorder
 {
-    // GPU time per render step (ported from PerfLog.GpuProbe). Every 30 s it lists every profiler marker Unity knows and starts a
+    // GPU time per render step. Every 30 s it lists every profiler marker Unity knows and starts a
     // recorder on each GPU-flagged marker (and on Render-category CPU markers), up to a cap. Each frame it adds the last values,
     // each second it writes the per-frame average. Off by default (recorder.gpu_probe): it costs a loop over a few hundred
     // recorders per frame. Files: gpu.csv, gpu-markers.txt. Read-only.

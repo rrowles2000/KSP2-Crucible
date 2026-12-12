@@ -9,7 +9,7 @@ NOINSTALL=1 OUT=obj/Crucible.dll ./build.sh
 STAGE="obj/package/Crucible"
 rm -rf obj/package; mkdir -p "$STAGE/lib" "$STAGE/flights" dist
 cp obj/Crucible.dll swinfo.json LICENSE README.md "$STAGE/"
-cp lib/Mono.Cecil.dll "$STAGE/lib/"
+cp lib/Mono.Cecil.dll lib/Mono.Cecil.LICENSE.txt "$STAGE/lib/"
 cp flights/* "$STAGE/flights/"
 cat > "$STAGE/INSTALL.txt" <<EOT
 Crucible $VER - debugging suite for KSP2 Redux mod developers

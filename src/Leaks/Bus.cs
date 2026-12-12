@@ -9,15 +9,15 @@ using UnityEngine;
 
 namespace Crucible.Leaks
 {
-    // Watch over the game's MessageCenter (port of Kaizen Messaging/Bus.cs, CHECK MODE ONLY: nothing is released).
+    // Watch over the game's MessageCenter (CHECK MODE ONLY: nothing is released).
     // Every subscription gets a record keyed by (message type, handler method, target identity hash) and an owner from its
     // handler's target (G.OwnerOf): craft / part by sim id, Unity object by instance id, load, session. No reference kept.
     // Births: a postfix on MessageCenter.Subscribe (owner known while the target is still whole) + scans of _subscriptions
     // (subscriptions made before Crucible started, or off the main thread: "adopted").
     // Verdicts (5 s after each load, on the button, optionally every leaks.verdict_s), for each record whose owner has died:
-    //   OUTLIVED - the game still holds it and its target is destroyed / gone from the universe (Kaizen's "dead")
+    //   OUTLIVED - the game still holds it and its target is destroyed / gone from the universe
     //   LIVE     - the game still holds it and its target still works (the owner model was wrong for this one)
-    //   gone     - the game (or Kaizen with life.mode=on) let go of it
+    //   gone     - the game (or another mod) let go of it
     // plus missed - held subscriptions with a dead target whose record's owner is not dead (or no record),
     //      DOUBLE - the same (type, handler, target) held twice right now.
     internal static class Bus
@@ -82,7 +82,7 @@ namespace Crucible.Leaks
             if (recs.TryGetValue(k, out var old))
             {
                 // subscribed again (it let go and came back, e.g. a long-lived object re-subscribing at each load): born now,
-                // as Kaizen's record is (its let-go hooks forget the old one) - keeps Strays' "kept" comparable
+                // as when a mod's let-go hook forgets the old record - keeps Strays' "kept" comparable
                 if (site == "Subscribe" && !old.judged) old.load = load;
                 return;
             }

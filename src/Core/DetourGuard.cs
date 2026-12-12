@@ -5,14 +5,14 @@ using HarmonyLib;
 
 namespace Crucible.Core
 {
-    // Harmony 2.3.6 fault (found 8 Dec 2026 with kztest): when a patch's code lands more than 2 GB from the method, the method is started with
+    // Harmony 2.3.6 fault (found 8 Dec 2026): when a patch's code lands more than 2 GB from the method, the method is started with
     // "jmp [rip + 32-bit distance]" to a cell holding the address; when the cell itself is further than 2 GB its distance is cut to 32 bits, so the jump reads a
     // meaningless address: NullReferenceException at the method's first instruction, on every call (dead mouse, SaveLoadManager.Update; probably the old
     // PanelEventHandler / AkGameObj / script-timing ones). Which methods: whichever are patched after the near memory is used up, so it varies by start.
     // Cure: find the real cell (its low 32 bits are still right) and put the address it holds straight after the jump (distance 0).
     // A repair needs exactly one match; otherwise nothing is touched and it is logged.
     //
-    // Crucible's copy (from Kaizen): only methods Crucible itself patched (Harmony owner "crucible") are checked - 5 s after start
+    // Only methods Crucible itself patched (Harmony owner "crucible") are checked - 5 s after start
     // and 2 s after each patch batch (Patcher calls Soon()). Switch: core.detour_guard. Runs under Proton (kernel32 VirtualQuery).
     public static class DetourGuard
     {

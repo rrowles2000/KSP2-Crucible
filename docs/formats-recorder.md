@@ -2,7 +2,7 @@
 
 Every file is in `logs/<session>/`. CSV: one header row, '.' decimals, empty cell = not available. `t_real` is seconds since the game started
 (the same clock in every file), `load` is the scene-load counter (0 before the first load finished), `game_state` is the game's state name.
-Column names match PerfLog's where the meaning is the same, so the two can be compared.
+Column names follow common per-second frame-time CSV conventions (`fps`, `frame_ms_p50`, ...).
 
 ## perf.csv - one row per second (key `recorder.perf.enabled`)
 - `t_real`, `load`, `game_state` - when, and in which load / state.

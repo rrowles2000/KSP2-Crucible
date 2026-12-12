@@ -8,7 +8,7 @@ using UnityEngine;
 
 namespace Crucible.Leaks
 {
-    // Strays (port of Kaizen Life/Strays.cs, CHECK MODE ONLY): GameInstance's update / late / fixed lists, the handlers
+    // Strays (CHECK MODE ONLY): GameInstance's update / late / fixed lists, the handlers
     // bound to input actions, and the bus's plain-object subscriptions each get the number of the load they were first
     // seen in (kept by identity hash + type, no reference). Births come from sweeps (periodic, at load start and at the
     // check), not from hooks. 5 s after each load, per group (list + item type; input action + handler; message + handler):
@@ -45,7 +45,7 @@ namespace Crucible.Leaks
         static int mainThread;
 
         // Postfixes on GameInstance.Unregister*: an item that leaves an update list is forgotten, so one that comes back later
-        // is born again (as in Kaizen; without this a re-registered item looked "kept" from an earlier load). Observe only.
+        // is born again (without this a re-registered item looked "kept" from an earlier load). Observe only.
         internal static void Start()
         {
             mainThread = System.Threading.Thread.CurrentThread.ManagedThreadId;

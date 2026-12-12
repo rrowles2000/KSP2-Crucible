@@ -9,7 +9,7 @@ using Mono.Cecil.Cil;
 
 namespace Crucible.Scan
 {
-    // Subscriptions in a DLL, read from the IL with Mono.Cecil (port of tools/kz/kzsubs). Pure managed, no Unity calls:
+    // Subscriptions in a DLL, read from the IL with Mono.Cecil. Pure managed, no Unity calls:
     // safe on a worker thread. This is the only place (with ScanHot) that references Cecil.
     // Leads, not proofs: a subscribe without a let-go in the same class may still be released elsewhere.
     public sealed class SubSite

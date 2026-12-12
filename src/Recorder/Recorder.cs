@@ -8,7 +8,7 @@ using UnityEngine;
 
 namespace Crucible.Recorder
 {
-    // The Recorder part (ported from PerfLog): frame breakdown, one perf.csv row per second, hitch.csv, loads.csv,
+    // The Recorder part : frame breakdown, one perf.csv row per second, hitch.csv, loads.csv,
     // optional GPU probe / census, and the thread sampler (Profiler.cs). Frame breakdown uses no Harmony: two behaviours at the
     // extreme execution orders bracket Unity's player loop, plus WaitForFixedUpdate / WaitForEndOfFrame coroutines:
     //
@@ -96,7 +96,7 @@ namespace Crucible.Recorder
         public static double updateStart, lateEnd, endOfFrame;
     }
 
-    // The brackets take their timestamp FIRST (before any wrapper, delegate call or flag check), exactly like PerfLog's, so the
+    // The brackets take their timestamp FIRST (before any wrapper, delegate call or flag check), so the
     // measured spans hold none of Crucible's own bookkeeping. try/catch instead of Safe.Run: a stamp cannot fail, and a
     // fault here only costs one sample.
     [DefaultExecutionOrder(-32000)]
@@ -131,7 +131,7 @@ namespace Crucible.Recorder
 
         // The loops never run user code outside try / catch, so a fault cannot end the coroutine.
         // NOTE: WaitForFixedUpdate coroutines of every script resume in one pass; this one's position in that pass decides how
-        // much of the others' work lands in physics_ms (PerfLog has the same property, with its own position).
+        // much of the others' work lands in physics_ms .
         IEnumerator AfterPhysics()
         {
             while (RecorderPart.On)

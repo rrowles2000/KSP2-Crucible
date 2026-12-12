@@ -13,7 +13,7 @@ using UnityEngine;
 namespace Crucible.Recorder
 {
     /// <summary>
-    /// Sampling profiler for the main thread (ported from PerfLog.Sampler). Nothing is patched. A worker thread stops the main thread
+    /// Sampling profiler for the main thread. Nothing is patched. A worker thread stops the main thread
     /// for a moment hz times a second, copies its registers and stack, lets it run, and walks the copy. At the end the stacks are
     /// folded into scripts-LABEL.csv: per method self / total time, with the mod that owns it (Core Mods.Of).
     /// Start with Profiler.Run(seconds, label) (Ui button "Profile 30 s", or a flight). Refuses (toast) if another sampler is running.
@@ -101,7 +101,7 @@ namespace Crucible.Recorder
             return OtherSampler();
         }
 
-        // PerfLog's Sampler (idle, polls sample.req): refuse if a request is pending or it wrote a profile in the last few seconds.
+        // Another mod's sampler (idle, polls sample.req): refuse if a request is pending or it wrote a profile in the last few seconds.
         static string OtherSampler()
         {
             try
@@ -396,7 +396,7 @@ namespace Crucible.Recorder
             catch (Exception) { return null; }
         }
 
-        // ---- stack walk (see PerfLog.Sampler)
+        // ---- stack walk 
         static Entry Look(ulong ip)
         {
             if (entries.TryGetValue(ip, out var e)) return e;

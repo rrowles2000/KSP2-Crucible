@@ -68,8 +68,6 @@ loads so far), and for the flown craft: `alt agl speed vspeed ospeed mach q pitc
 parts ap pe inc ecc dv dvvac situation` and the resources `Methane Oxidizer SolidFuel MonoPropellant Hydrogen XenonGas
 ElectricCharge`. A craft value with no craft in view reads as "not a number", so a comparison is false.
 
-Commands dropped from KzTest because they are mod-specific or destructive: `fido`, `static`, `drain`, `explode`.
-
 ## Shipped flights
 
 `startup.txt` main menu check (no save) - `scenes.txt` every scene twice - `loads.txt` four loads with heap census a / b -

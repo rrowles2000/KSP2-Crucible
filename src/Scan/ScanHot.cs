@@ -8,7 +8,7 @@ using Mono.Cecil.Cil;
 
 namespace Crucible.Scan
 {
-    // Costly per-frame code leads, read from the IL with Mono.Cecil (port of tools/kz/hot/hotscan.cs + kzhot).
+    // Costly per-frame code leads, read from the IL with Mono.Cecil.
     // Loops = backward branches (constant loops up to 16 ignored); calls resolved exactly, virtual calls to at most MaxImpl overrides.
     // From each per-frame entry point (Update / LateUpdate / FixedUpdate / OnGUI ...) it follows calls (MaxHops) and adds up loops.
     // N (the loop count) is not known: a loop over 3 items counts the same as one over 200. A row is a lead, not a fault.

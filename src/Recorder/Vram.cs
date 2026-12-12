@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Crucible.Recorder
 {
-    // GPU memory in use, from DXGI (IDXGIAdapter3::QueryVideoMemoryInfo), the way Kaizen.Sensors and INCO's VramLog get it.
+    // GPU memory in use, from DXGI (IDXGIAdapter3::QueryVideoMemoryInfo).
     // Unity texture -> ID3D11Device -> IDXGIDevice -> IDXGIAdapter -> IDXGIAdapter3; fallback: a new DXGI factory, adapter 0.
     // Needs Direct3D 11 (the game under Proton). Anything else: Read returns false and the column stays empty.
     internal static class Vram

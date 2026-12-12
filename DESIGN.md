@@ -1,4 +1,6 @@
-# KSP2-Crucible - design contract (v0.1)
+# Design (for contributors)
+
+KSP2-Crucible - design contract (v0.1)
 
 Crucible is a self-contained debugging mod for KSP2 Redux mod developers. It RECORDS what the game and every mod do
 (frame cost, scene loads, exceptions, memory, leaks, subscriptions), RUNS repeatable test flights, SCANS the game's code,
@@ -23,8 +25,8 @@ conventions for config, logs, hooks or UI.
    shape). Nothing reads a game `const` at compile time (use reflection: `GetRawConstantValue`).
 7. **Hold nothing.** Never keep game objects in long-lived fields/lists/closures - keep IDs, type names, identity hashes.
    Scratch collections are cleared after use.
-8. **Coexist.** Kaizen, PerfLog, KzTest may be installed alongside: Crucible uses its own Harmony id ("crucible"), its own
-   files, its own GameObject, and does not depend on any of them. PerfLog's thread sampler and Crucible's must not run at
+8. **Coexist.** Other debugging / performance mods may be installed alongside: Crucible uses its own Harmony id ("crucible"), its own
+   files, its own GameObject, and does not depend on any of them. Another mod's thread sampler and Crucible's must not run at
    the same time (sampler off by default; check for another sampler by class name before starting).
 9. **Unity rule:** never Harmony-patch engine-called methods (Update / LateUpdate / FixedUpdate / OnGUI of MonoBehaviours)
    - it breaks them (NRE every call). Patch the game methods they call instead.
@@ -41,9 +43,9 @@ Crucible/
   lib/Mono.Cecil.dll     shipped; loaded on demand via AppDomain.AssemblyResolve (Core/Paths.cs)
   flights/*.txt          shipped test flights (installed with the mod)
   src/Core/              plugin entry, config, session/logs, events, bindings, mod attribution, patcher, UI shell, DetourGuard
-  src/Recorder/          frame breakdown, hitches, GPU wait, memory, VRAM, script sampler (from PerfLog)
-  src/Leaks/             message subscriptions, update lists, input bindings, heap census, old craft (from Kaizen Life/Bus/Strays + KzTest HeapCensus)
-  src/Flights/           test-flight runner (from KzTest Runner)
+  src/Recorder/          frame breakdown, hitches, GPU wait, memory, VRAM, script sampler 
+  src/Leaks/             message subscriptions, update lists, input bindings, heap census, old craft 
+  src/Flights/           test-flight runner 
   src/Scan/              Cecil scans of the game's code: subscriptions never let go, costly per-frame code, build diff
   src/Report/            digests + the HTML report + compare two sessions
   docs/                  user docs (README links here)
@@ -125,7 +127,7 @@ Old sessions: keep the newest `core.keep_sessions` (20) folders, delete older on
 - `Patcher`: one Harmony("crucible"). `Patcher.Prefix(part, MethodBase target, MethodInfo patch)`, `Postfix(...)`;
   refuses engine-called Unity methods (rule 9) and logs it; records every patch for the report. `Patcher.UnpatchAll()` on quit.
   Patch methods must be static; prefixes must return `void` (so they can never skip the original). Returns false if refused.
-- `DetourGuard`: copy of Kaizen's (Harmony 2.3.6 far-jump fix), applied to Crucible's own patches 5 s after start and after
+- `DetourGuard`: (Harmony 2.3.6 far-jump fix), applied to Crucible's own patches 5 s after start and after
   each patch batch; `core.detour_guard=true`.
 - `Recorders`: `Register(string name, string cfgKey, bool defaultOn, string what, string cost)` - shown in the UI status
   list with on/off toggles (toggling writes the cfg key).
@@ -141,44 +143,42 @@ Old sessions: keep the newest `core.keep_sessions` (20) folders, delete older on
 | events.csv | Core | t_real,frame,load,game_state,kind,detail (kind: load_start, load_end, state, mark, exception, part_off, flight, toast) |
 | exceptions.csv | Core | t_real,load,mod,type,message,first_frame_of_stack (deduplicated count in report) |
 | bindings.csv | Core | part,kind,name,status,found_as |
-| perf.csv | Recorder | one row per second (PerfLog columns: see docs/formats-*.md, must keep t_real, load, game_state, fps, frame_ms_p50/p95/max, mono_mb, unity_mb, vram_mb, gpu_wait_ms) |
+| perf.csv | Recorder | one row per second (columns: see docs/formats-*.md, must keep t_real, load, game_state, fps, frame_ms_p50/p95/max, mono_mb, unity_mb, vram_mb, gpu_wait_ms) |
 | hitch.csv | Recorder | one row per hitch frame |
 | scripts-<label>.csv | Recorder | sampler results: method, mod, self_ms, total_ms, calls_est |
 | loads.csv | Recorder | load,to,seconds,worst_frame_first10s_ms,first_gpu_wait_ms,mono_mb_before,mono_mb_after,vram_mb_after |
 | subs.csv | Leaks | per load verdict rows: load,mechanism,owner_kind,mod,type,handler,verdict,count |
-| heap-<label>.csv | Leaks | KzTest heap census format (see docs/formats-*.md) |
+| heap-<label>.csv | Leaks | heap census format (see docs/formats-*.md) |
 | leaks.csv | Leaks | per load summary: load,old_craft,destroyed_referenced,outlived_subs,double_subs,stray_updates,stray_inputs |
 | flight-<name>.txt + flight.csv | Flights | step log + pass/fail per expect |
 | scan-*.csv/txt | Scan | in builds/<build>/ (not per session) |
 | report.html | Report | the self-contained report |
 
 ## The parts
-- **Recorder** (from mods/PerfLog: PerfLogPlugin frame brackets, hitch log, Census, GpuProbe, Sampler, settings; + VRAM
-  from INCO VramLog; + loads.csv from Kaizen LoadWatch/kzloads logic). Leave out: GpuTest, FlowByVessel, ScriptTiming
+- **Recorder** (frame brackets, hitch log, Census, GpuProbe, Sampler, settings, VRAM, loads.csv). Leave out: GpuTest, FlowByVessel, ScriptTiming
   (Harmony on Update - rule 9; the Sampler replaces it). Sampler off by default, started from UI ("Profile 30 s") or flights.
-- **Leaks** (from mods/Kaizen/src/Life + Messaging/Bus.cs + GameLeaks.cs, CHECK MODE ONLY, + tools/kztest/mod/src/HeapCensus.cs).
+- **Leaks** (CHECK MODE ONLY).
   Keep: owner model (craft / part / Unity object / load / session), bus over MessageCenter with verdicts (dead / LIVE / gone /
   missed, DOUBLE, OUTLIVED), Strays sweeps (update lists, input bindings: STRAY / destroyed / kept), heap census at chosen
   moments (button, flight `heap LABEL`, optional automatically N s after each load: off by default - it pauses minutes),
   old craft still referenced + who holds them. Delegates in the census whose target is destroyed / old craft are reported
-  as "event never unsubscribed" with the holding field (replaces Kaizen's IL-site Subs patches, which are build-specific).
-  Leave out: life.mode on / any releasing, SubsFixes, Fixes/*, SubsApi, Subs*Sites*.g.cs, the IL-site patching.
-- **Flights** (from tools/kztest/mod: Runner, Recorder, Detours, HeapCensus hook). Commands as KzTest minus mod-specific ones
-  (fido, static, drain, explode stay out unless generic). `load` takes any save chosen in the UI (`$SAVE` in flight files).
+  as "event never unsubscribed" with the holding field (no build-specific IL-site patches needed).
+  Left out: any releasing of subscriptions, and IL-site patching.
+- **Flights** (Runner, Recorder, Detours, HeapCensus hook). Only generic commands (see docs/flights.md). `load` takes any save chosen in the UI (`$SAVE` in flight files).
   Run now (current session) from the UI, or queue for next start (queue.txt) with optional quit at the end.
   Shipped flights: startup (menu check), scenes (every scene twice), loads (load $SAVE 4x + heap census a/b), warp,
   idle (60 s steady recording). Saving blocked only while a flight runs.
-- **Scan** (C# + Mono.Cecil port of tools/kz/kzsubs and kzhot, reading <Managed>/Assembly-CSharp.dll and any mod DLL):
+- **Scan** (C# + Mono.Cecil, reading <Managed>/Assembly-CSharp.dll and any mod DLL):
   subscriptions per class (subscribe vs let-go counts, static sources, never let go), costly per-frame code leads, and
   `diff` of two builds (members removed / renamed / signature / IL changed) - v0.1: subs + hot; diff after review.
   Runs on a worker thread from the UI; results to builds/<build>/; the build's Assembly-CSharp.dll copied there for later diffs.
-- **Report** (C# port of tools/kz kzrun / kzloads / kzheap / kzcompare logic): reads one session folder (+ optional second
+- **Report** (digest of a run, loads, heap census and compare): reads one session folder (+ optional second
   for compare) and writes report.html: version stamp, VERDICTS first (plain sentences, each naming a mod), frame-time chart
   (inline SVG) with loads + marks, loads table, exceptions grouped by mod, leaks by mod, heap growth, hook check, flight results.
   Written on "Save report", at the end of a flight, and on quit (`report.on_quit=true`). Opened with Application.OpenURL.
 
 ## Build
-`./build.sh` (Linux, mono + the csc.exe found in Steam's Proton/wine mono, like PerfLog): compiles src/<PARTS>/**/*.cs
+`./build.sh` (Linux, mono + the csc.exe found in Steam's Proton/wine mono): compiles src/<PARTS>/**/*.cs
 (default all) against <game>/KSP2_x64_Data/Managed/*.dll + lib/Mono.Cecil.dll into obj/Crucible.dll; installs to
 <game>/mods/Crucible unless NOINSTALL=1 or the game is running. `OUT=obj/x.dll` to build elsewhere (parallel checks).
 Mono.Cecil: the game's 0Harmony.dll embeds a Cecil copy, but its types are internal, so a plain `-r:lib/Mono.Cecil.dll`
@@ -188,9 +188,8 @@ types; only method bodies and fields of Scan's own classes should touch Cecil). 
 Windows: `build.ps1 -GamePath ... [-Parts "Core Scan"] [-NoInstall]`; `Crucible.csproj` is for IDEs (`-p:GamePath=...`).
 
 ## Definition of done for v0.1
-Builds clean; `kztest run menu` and a scenes/loads flight with Crucible installed show no Crucible exceptions; each part's
-numbers agree with the tool it was ported from on the same run (PerfLog perf CSV, Kaizen [Kaizen.Bus]/[Kaizen.Strays] verdicts,
-KzTest heap census, kzsubs/kzhot top rows); report.html opens and states the right verdicts; README + docs complete.
+Builds clean; the `startup` and the scenes/loads flights with Crucible installed show no Crucible exceptions; each part's
+numbers are plausible against an independent measurement of the same run; report.html opens and states the right verdicts; README + docs complete.
 
 ## How to add a part
 A folder `src/<Name>/`, namespace `Crucible.<Name>`, one class implementing `IPart` (found by reflection - nothing to

@@ -25,7 +25,7 @@ namespace Crucible.Recorder
         double prevUpdateStart, prevLateEnd, prevEndOfFrame;
         string summary = "waiting for the first second ...";
 
-        ProfilerRecorder rSetPass, rTris, rVerts;      // draw calls / batches / GC alloc counters do not exist in this player build (PerfLog's are blank too)
+        ProfilerRecorder rSetPass, rTris, rVerts;      // draw calls / batches / GC alloc counters do not exist in this player build
         readonly FrameTiming[] timings = new FrameTiming[1];
         Census census;
         double nextSlow;                 // once-a-second housekeeping (config switches, census)

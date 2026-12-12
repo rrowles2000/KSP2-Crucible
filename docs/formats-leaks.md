@@ -35,9 +35,9 @@ Verdicts:
 
 | Verdict | Mechanism | Meaning |
 |---|---|---|
-| OUTLIVED | message | the owner died (craft / part left the universe, Unity object destroyed, its load ended) and the game still holds the subscription, with a dead target - **a leak** (Kaizen's "dead"). Each subscription is reported once, at the first judgement after its owner died |
+| OUTLIVED | message | the owner died (craft / part left the universe, Unity object destroyed, its load ended) and the game still holds the subscription, with a dead target - **a leak**. Each subscription is reported once, at the first judgement after its owner died |
 | LIVE | message | the owner died but the target still works - the owner model is wrong for this one (not a leak; should be 0) |
-| gone | message | the owner died and the subscription is no longer held: let go properly (or by Kaizen's `life.mode=on`) |
+| gone | message | the owner died and the subscription is no longer held: let go properly (or by another mod that releases subscriptions itself) |
 | missed | message | held, target dead, but its owner is still alive (or it has no record): a leak the owner model does not see |
 | DOUBLE | message | the same handler on the same target held twice or more for one message type right now (fires twice) |
 | STRAY | update/late/fixed/input/message | from an earlier load while the same group (list + type; action + handler; message + handler) has a newer one: replaced but never let go |
@@ -62,7 +62,7 @@ Blank = not measured (part switched off, bindings missing, no census).
 
 ## heap-&lt;label&gt;.csv
 
-KzTest's heap census format (read by `tools/kz/kzheap`): `kind,name,objects,bytes`. Walks every object reachable
+Heap census format: `kind,name,objects,bytes`. Walks every object reachable
 from (1) every static field of game code and mods (engine / framework assemblies skipped), (2) every live MonoBehaviour /
 ScriptableObject, (3) every GC handle's target; each object counted once, for the first root that reaches it. "Old" = a
 simulation object no longer in the universe, a sim component of one (or detached), a destroyed Unity object. Sizes are
@@ -80,7 +80,7 @@ estimates (64-bit Mono layout). Not seen: closed generic types' statics, thread 
 | event | `EVENT <- SubscriberType` (the game's old named events, BaseGameEventObsolete) | subscribers | destroyed subscribers |
 | unsub | `HOLDER.field -> Decl.Method (target T destroyed\|old craft) (mod)`: **event never unsubscribed** - a delegate under a live holder whose target is old, or whose target is a closure (lambda) capturing an old object | delegate edges | distinct old targets |
 
-`unsub` rows are new in Crucible (kzheap ignores kinds it does not know). They replace Kaizen's build-specific IL-site
+`unsub` rows are new in Crucible (a reader should ignore kinds it does not know). They need no build-specific IL-site
 subscription patches: whatever the mechanism (C# event, delegate field, list of callbacks), a delegate kept by a live
 object and pointing at a dead one shows up here with the field that holds it and the mod whose method it calls.
 

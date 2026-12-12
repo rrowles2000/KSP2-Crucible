@@ -27,7 +27,7 @@ Sections appear only when their files exist. A missing section says which part h
    loads (L1, L2, ... as in the loads table), orange lines your marks (`Ctrl+Alt+M`), green dotted lines flight start / end.
    Red triangles are values above the chart. A table gives the same numbers per game state.
 4. **Scene loads** - seconds per load, the worst frame in the 10 s after it, GPU wait, Mono heap before / after. Red rows are slow
-   (8 s or more, or a frame over 500 ms). Mono heap growth per load is the first sign of a leak.
+   (8 s or more, or a frame over 500 ms). Mono memory rising across repeat loads hints at a leak, but it includes garbage not yet collected: confirm with a heap census before and after.
 5. **Exceptions by mod** - every exception type, counted, with the mod, the first load it appeared in and the first stack line.
 6. **Leaks by mod** - subscriptions that outlived their scene (OUTLIVED), were added twice (DOUBLE) or are update / input entries whose
    owner is gone (STRAY); per-load old-craft counts; heap census growth between the first and last census of the session; the biggest

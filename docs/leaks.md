@@ -47,7 +47,7 @@ The **Heap census** button (with a label next to it) walks the whole managed hea
   the holding field and the mod whose method it calls.
 
 **Why it pauses the game.** It has to look at every object, and the heap must not change while it does. Crucible pauses game time
-and the census can take one to five minutes. The window may not respond meanwhile. Time is unpaused when it ends, unless the
+and the census takes about 18 s on a test save (about 7 million objects), longer with bigger saves. The window may not respond meanwhile. Time is unpaused when it ends, unless the
 game was already paused. A census at about the same point before and after a set of loads (for example the `loads` flight,
 labels `a` and `b`) shows what grew.
 

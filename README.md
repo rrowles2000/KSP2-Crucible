@@ -63,8 +63,8 @@ Tabs:
    `YourMod: 3 message subscriptions outlived their scene`.
 5. For the evidence behind a verdict, read the sections below it. See [docs/report.md](docs/report.md).
 
-Want a repeatable test? Open the Flights tab, choose `loads`, choose a save, press **Run now**. The game loads the save four
-times and checks memory between loads.
+Want a repeatable test? Open the Flights tab, choose `loads`, choose a save, press **Run now**. The game loads the save five
+times and takes a heap census after the first and the last load.
 
 ![The top of a report](docs/img/report-html.png)
 
@@ -80,9 +80,12 @@ Measured on one game build and one PC, on one launch-pad save, 12 Dec 2026 (noth
 
 - Scenes flight: 30 of 30 steps passed. Loads flight: 12 of 12 steps passed, with two heap censuses (`heap a`, `heap b`).
 - Profiler: a 30 s profile of an idle flight took 3000 samples (one every 10 ms) and wrote `scripts-idle.csv`.
-- Crucible's per-second recorder against another recorder's CSV for the same game run (the loads flight, 235 against 237 rows): frame time
-  p50 17.946 against 17.943 ms, p95 24.381 against 24.402 ms, fps 54.4 against 54.3, all within 1 % (the slowest frame, 28.187
-  against 28.014 ms, is the largest difference).
+- Crucible's per-second recorder against an independent recorder running in the same game (loads flight, 238 against 240
+  one-second rows; medians): fps 58.65 against 58.70, frame time p50 16.69 against 16.69 ms, p95 23.93 against 23.96 ms,
+  physics 2.25 against 2.24 ms; all within 1 %, except the slowest frame of each second (27.85 against 28.52 ms, 2 %).
+- Leak verdicts against an independent leak tracker in the same game (5 loads of the save): 15,311 subscriptions let go per load
+  in both, OUTLIVED / LIVE / DOUBLE 0 in both, the same update-list, input and subscriber counts. Each heap census took about
+  18 s on this save (about 7 million objects).
 - Idle cost: not measured here. There is no fair Crucible-only against other-recorder-only pair yet, so no figure is given.
 
 ## Documentation
@@ -98,7 +101,7 @@ All pages are listed in [docs/README.md](docs/README.md). The main ones:
 
 ## Safety and cost
 
-Crucible's idle cost with the defaults is meant to stay under 0.1 ms per frame. Everything is written inside the Crucible folder.
+Design goal: under 0.1 ms per frame with the defaults (not yet measured on its own). Everything is written inside the Crucible folder.
 
 | Recorder | Default | Cost | Writes |
 |---|---|---|---|
@@ -108,16 +111,16 @@ Crucible's idle cost with the defaults is meant to stay under 0.1 ms per frame. 
 | VRAM | on | one query a second | columns in `perf.csv` and `loads.csv` |
 | GPU probe | **off** | a few hundred profiler counters read per frame | `gpu.csv` |
 | Script census | **off** | a short hitch at every scan | `census.csv` |
-| Thread sampler | allowed, runs only on request | about 1% while profiling, none idle | `scripts-<label>.csv` |
-| Leaks: message bus | on | about 0.01 ms per frame, a few ms per load | `subs.csv` |
+| Thread sampler | allowed, runs only on request | suspends the main thread for a moment 100 times a second while profiling; none idle | `scripts-<label>.csv` |
+| Leaks: message bus | on | small (not measured on its own); a full read at each load | `subs.csv` |
 | Leaks: strays | on | a few ms every 10 s | `subs.csv` |
-| Leaks: census after load | **off** | **pauses the game for 1 to 5 minutes per load** | `heap-<label>.csv` |
+| Leaks: census after load | **off** | **pauses the game after every load** (about 18 s on the test save; longer with bigger saves) | `heap-<label>.csv` |
 | Exceptions capture | on | negligible | `exceptions.csv`, `events.csv` |
 | Report on quit | on | a moment at quit | `report.html` |
 | Scan copy of game DLL | on | about 13 MB per game build, only when you scan | `builds/<build>/` |
 
 Switch any of these in the Status tab or in `crucible.cfg`. A heap census you start yourself (Leaks tab or a flight) also pauses
-the game for minutes. Details: [docs/leaks.md](docs/leaks.md).
+the game (about 18 s on the test save; it grows with the number of objects). Details: [docs/leaks.md](docs/leaks.md).
 
 ## Uninstall
 
@@ -141,7 +144,7 @@ lists the reason in the Status tab and the report. The game is not affected. Ple
 The Status tab has an **Open log folder** button. The newest 20 sessions are kept (`core.keep_sessions`). Crucible's own
 messages in Player.log start with `[Crucible.`.
 
-**The game froze during a heap census.** It pauses the game on purpose and can take minutes. Wait for it to finish.
+**The game froze during a heap census.** It pauses the game on purpose; with a big save it can take minutes. Wait for it to finish.
 
 **My flight will not start.** It could not block saving (the game changed), or it needs a save and none is chosen.
 The Flights tab says which.

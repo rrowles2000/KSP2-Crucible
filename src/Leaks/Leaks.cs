@@ -19,7 +19,7 @@ namespace Crucible.Leaks
         {
             new Cfg.Entry("leaks.bus", "true", "message bus watch: owner + verdict for every MessageCenter subscription (read at start only: a Harmony postfix on Subscribe)"),
             new Cfg.Entry("leaks.strays", "true", "strays: update lists, input bindings, plain subscribers left from earlier loads (switchable at run time)"),
-            new Cfg.Entry("leaks.census_after_load", "false", "heap census after each scene load (pauses the game for 1-5 minutes per load; switchable at run time)"),
+            new Cfg.Entry("leaks.census_after_load", "false", "heap census after each scene load (pauses the game after each load: ~18 s on a test save, more with bigger saves; switchable at run time)"),
             new Cfg.Entry("leaks.verdict_delay_s", "5", "seconds after each scene load before the bus / strays verdicts (things settle)"),
             new Cfg.Entry("leaks.verdict_s", "0", "also judge every N seconds in flight (0 = only after loads and on the button)"),
             new Cfg.Entry("leaks.scan_s", "10", "seconds between cheap sweeps that note the load update-list items / input handlers were first seen in"),
@@ -46,7 +46,7 @@ namespace Crucible.Leaks
         {
             Recorders.Register(RBus, "leaks.bus", true, "owner + verdict for every MessageCenter subscription after each load (subs.csv)", "~0.01 ms/frame, a few ms per load");
             Recorders.Register(RStrays, "leaks.strays", true, "update lists, input bindings, plain subscribers left from earlier loads (subs.csv)", "a few ms every leaks.scan_s");
-            Recorders.Register(RCensus, "leaks.census_after_load", false, "heap census leaks.census_after_load_s after each load (heap-<label>.csv)", "pauses the game ~1-5 min per load");
+            Recorders.Register(RCensus, "leaks.census_after_load", false, "heap census leaks.census_after_load_s after each load (heap-<label>.csv)", "pauses the game after each load (~18 s on a test save, more with bigger saves)");
             G.Bind();
             if (Recorders.On(RBus)) Bus.Start();
             if (Strays.Ok) Strays.Start();

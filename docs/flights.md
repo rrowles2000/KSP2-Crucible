@@ -57,7 +57,7 @@ Run-now flights start wherever the game is; queued flights start at the main men
 | `shot NAME` | screenshot to `shot-NAME.png` in the session folder | `shot orbit` |
 | `texts S` | log every on-screen text when it changes, for S seconds, in the background (`flight-texts.csv`) | `texts 10` |
 | `gc LABEL` | full garbage collection, then Mono memory used / reserved (cheap series over many loads) | `gc after-load` |
-| `heap LABEL` | heap census (Leaks part: `Crucible.Leaks.Census.Run(LABEL)`), waits for it; minutes. Skipped with a note when Leaks is not installed | `heap a` |
+| `heap LABEL` | heap census (Leaks part: `Crucible.Leaks.Census.Run(LABEL)`), waits for it (about 18 s on a test save, longer with bigger saves). Skipped with a note when Leaks is not installed | `heap a` |
 | `prof S LABEL [bg]` | profiler (Recorder part: `Crucible.Recorder.Profiler.Run(S, LABEL)`) for S s, waits; `bg` goes on at once (the next `prof` waits for it). Skipped with a note when absent | `prof 30 climb` |
 | `detours` | write `detours.txt`: how every Harmony-patched method's code starts (Windows / Proton game) | `detours` |
 | `patch TYPE METHOD` | a Harmony patch that does nothing, to see whether patching that method breaks it (careful: it patches a game method until the game closes) | `patch KSP.Game.GameManager Update` |
@@ -70,7 +70,7 @@ ElectricCharge`. A craft value with no craft in view reads as "not a number", so
 
 ## Shipped flights
 
-`startup.txt` main menu check (no save) - `scenes.txt` every scene twice - `loads.txt` four loads with heap census a / b -
+`startup.txt` main menu check (no save) - `scenes.txt` every scene twice - `loads.txt` five loads with heap census a / b -
 `warp.txt` each warp rate 60 s - `idle.txt` 60 s steady + 30 s profile.
 
 ## Safety

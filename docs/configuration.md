@@ -48,7 +48,7 @@ Keys are grouped by part. (This table is made from the keys in the source.)
 |---|---|---|
 | `leaks.bus` | true | owner + verdict for every MessageCenter subscription after each load (`subs.csv`). **(start)** the Harmony postfix is only installed at start; switching it off later only skips the verdicts, switching it on later needs a restart |
 | `leaks.strays` | true | update lists, input bindings and plain subscribers left from earlier loads (`subs.csv`) |
-| `leaks.census_after_load` | false | heap census after each load (`heap-<label>.csv`). **Pauses the game for about 1 to 5 minutes per load** |
+| `leaks.census_after_load` | false | heap census after each load (`heap-<label>.csv`). **Pauses the game (about 18 s on the test save, more with bigger saves) per load** |
 | `leaks.census_after_load_s` | 0 | with `leaks.census_after_load=true`: run the census this many seconds after each scene load (0 = as soon as the verdicts are done; never earlier than `leaks.verdict_delay_s` + 1) |
 | `leaks.verdict_delay_s` | 5 | seconds after each scene load before the verdicts (things settle) |
 | `leaks.verdict_s` | 0 | also judge every N seconds (0 = only after loads and on the button) |

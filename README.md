@@ -76,7 +76,7 @@ Release zips (`Crucible-<version>.zip`, one `Crucible/` folder to unzip into `<K
 
 ## Tested
 
-Measured on one game build and one PC, on a launch-pad save with 4 craft, 12 Dec 2026 (nothing else is claimed):
+Measured on one game build and one PC, on one launch-pad save, 12 Dec 2026 (nothing else is claimed):
 
 - Scenes flight: 30 of 30 steps passed. Loads flight: 12 of 12 steps passed, with two heap censuses (`heap a`, `heap b`).
 - Profiler: a 30 s profile of an idle flight took 3000 samples (one every 10 ms) and wrote `scripts-idle.csv`.
